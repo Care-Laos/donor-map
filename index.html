@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Donor Map</title>
+<meta name="theme-color" content="#0b5d6b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app" data-tab="map">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2.5c-3.6 4.4-6 7.7-6 11a6 6 0 0 0 12 0c0-3.3-2.4-6.6-6-11z"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1 data-i18n="title"></h1>
+        <p data-i18n="subtitle"></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="lo" aria-pressed="false">ລາວ</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="banner" id="sampleBanner" hidden>
+    <span data-i18n="sampleNote"></span>
+  </div>
+
+  <main class="layout">
+    <aside class="panel" id="panel">
+      <section class="stats" id="stats"></section>
+
+      <section class="filters">
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4-4"/></svg>
+          <input id="q" type="search" autocomplete="off" data-i18n-ph="search">
+        </div>
+        <div class="chips" id="districtChips"></div>
+        <div class="chips" id="statusChips"></div>
+      </section>
+
+      <div class="count-row">
+        <span id="countText"></span>
+        <button type="button" class="link" id="resetBtn" data-i18n="reset"></button>
+      </div>
+
+      <ul class="list" id="list"></ul>
+    </aside>
+
+    <section class="mapwrap">
+      <div id="map" aria-label="Map"></div>
+
+      <div class="map-tools">
+        <button type="button" class="tool" id="satBtn" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m12 3 9 5-9 5-9-5 9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></svg>
+          <span data-i18n="satellite"></span>
+        </button>
+        <button type="button" class="tool" id="fitBtn" title="Fit">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          <span data-i18n="fit"></span>
+        </button>
+      </div>
+
+      <div class="legend" id="legend"></div>
+
+      <article class="detail" id="detail" hidden></article>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="View">
+    <button type="button" data-tab="map" class="on">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21zm0-8.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></svg>
+      <span data-i18n="tabMap"></span>
+    </button>
+    <button type="button" data-tab="list">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      <span data-i18n="tabList"></span>
+    </button>
+  </nav>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="config.js"></script>
+<script src="villages.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="bar">
+  <div class="ttl"><b data-t="adminTitle"></b><span id="modeTag" class="tag"></span></div>
+  <div class="right">
+    <a class="ghost" href="index.html" target="_blank" data-t="viewSite"></a>
+    <div class="lang"><button data-lang="lo">ລາວ</button><button data-lang="en">EN</button></div>
+  </div>
+</header>
+
+<section id="login" class="login" hidden>
+  <form id="loginForm" class="card">
+    <h2 data-t="login"></h2>
+    <input id="pw" type="password" autocomplete="current-password" data-ph="password" required>
+    <p id="loginErr" class="err"></p>
+    <button class="btn primary" data-t="signIn"></button>
+  </form>
+</section>
+
+<main id="main" hidden>
+  <div class="note" id="modeNote"></div>
+  <div class="toolbar">
+    <input id="search" type="search" data-ph="search">
+    <button class="btn primary" id="addBtn">＋ <span data-t="add"></span></button>
+    <label class="btn ghostb"><span data-t="openExcel"></span><input id="fileIn" type="file" accept=".xlsx,.xls,.csv" hidden></label>
+    <button class="btn ghostb" id="distBtn" data-t="manageD"></button>
+    <button class="btn ghostb" id="exportBtn" data-t="exportExcel"></button>
+    <button class="btn save" id="saveBtn" data-t="save"></button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>#</th><th data-t="village"></th><th data-t="district"></th><th data-t="statusL"></th><th data-t="tanks"></th><th data-t="people"></th><th data-t="coords"></th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h2 id="dlgTitle"></h2>
+    <div class="grid">
+      <label><span data-t="villageLo"></span><input name="village_lo"></label>
+      <label><span data-t="villageEn"></span><input name="village_en"></label>
+      <label class="full"><span data-t="pickDistrict"></span><div class="pickrow"><select id="distPick"></select><button type="button" class="btn ghostb" id="distBtn2" data-t="manageD"></button></div></label>
+      <label><span data-t="districtLo"></span><input name="district_lo"></label>
+      <label><span data-t="districtEn"></span><input name="district_en"></label>
+      <label><span data-t="statusL"></span>
+        <select name="status"><option value="completed"></option><option value="ongoing"></option><option value="planned"></option></select></label>
+      <label><span data-t="year"></span><input name="year" inputmode="numeric"></label>
+      <label><span data-t="tanks"></span><input name="tanks" inputmode="numeric"></label>
+      <label><span data-t="households"></span><input name="households" inputmode="numeric"></label>
+      <label class="full"><span data-t="people"></span><input name="people" inputmode="numeric"></label>
+      <label class="full"><span data-t="pasteGm"></span><input id="paste" data-ph="pasteEx"></label>
+      <label><span>Latitude</span><input name="lat" inputmode="decimal"></label>
+      <label><span>Longitude</span><input name="lng" inputmode="decimal"></label>
+    </div>
+    <div id="pickmap"></div>
+    <p class="hint" data-t="mapHint"></p>
+    <p class="err" id="formErr"></p>
+    <div class="acts">
+      <button type="button" class="btn ghostb" id="cancel" data-t="cancel"></button>
+      <button class="btn primary" id="ok" data-t="saveRow"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ddlg">
+  <div id="dform">
+    <h2 data-t="manageD"></h2>
+    <p class="hint" data-t="distHint"></p>
+    <div id="dlist"></div>
+    <button type="button" class="btn ghostb" id="dadd">＋ <span data-t="addD"></span></button>
+    <div class="acts">
+      <button type="button" class="btn ghostb" id="dcancel" data-t="cancel"></button>
+      <button type="button" class="btn primary" id="dok" data-t="saveRow"></button>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="config.js"></script>
+<script src="villages.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+(function () {
+  'use strict';
+  var C = window.DONOR_CONFIG, DATA = window.DONOR_DATA, TXT = window.I18N;
+  var SHEETJS = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+  var COLORS = { completed: '#12935f', ongoing: '#e8a317', planned: '#5b7fd6' };
+  var STATUSES = ['completed', 'ongoing', 'planned'];
+  var $ = function (s) { return document.querySelector(s); };
+
+  /* ---------- state ---------- */
+  var lang = initialLang();
+  var state = { district: 'all', status: 'all', q: '', selected: null };
+  var mapApi = null;
+
+  function initialLang() {
+    var p = new URLSearchParams(location.search).get('lang');
+    if (p === 'lo' || p === 'en') return p;
+    try { var s = localStorage.getItem('donormap-lang'); if (s === 'lo' || s === 'en') return s; } catch (e) {}
+    return (navigator.language || '').toLowerCase().indexOf('lo') === 0 ? 'lo' : 'lo'; // Lao by default
+  }
+  function t(k, vars) {
+    var s = (TXT[lang] && TXT[lang][k]) || TXT.en[k] || k;
+    if (vars) for (var v in vars) s = s.replace('{' + v + '}', vars[v]);
+    return s;
+  }
+  function vname(v) { return lang === 'lo' ? v.lo : v.en; }
+  function dist(id) { return DATA.districts.filter(function (d) { return d.id === id; })[0]; }
+  function dname(id) { var d = dist(id); return d ? (lang === 'lo' ? d.lo : d.en) : ''; }
+  function num(n) { return Number(n).toLocaleString(lang === 'lo' ? 'lo-LA' : 'en-US'); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- filtering ---------- */
+  function filtered() {
+    var q = state.q.trim().toLowerCase();
+    return DATA.villages.filter(function (v) {
+      if (state.district !== 'all' && v.district !== state.district) return false;
+      if (state.status !== 'all' && v.status !== state.status) return false;
+      if (q) {
+        var hay = (v.lo + ' ' + v.en + ' ' + dist(v.district).lo + ' ' + dist(v.district).en).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  /* ---------- pin svg ---------- */
+  function pinSvg(color) {
+    return '<svg class="gpin" width="32" height="42" viewBox="0 0 32 42"><path d="M16 1C8 1 2 7 2 15c0 10 14 26 14 26s14-16 14-26C30 7 24 1 16 1z" fill="' + color + '" stroke="#fff" stroke-width="2"/><path d="M16 8c-3 3.500-5 6-5 8.500a5 5 0 0 0 10 0c0-2.500-2-5-5-8.500z" fill="#fff"/></svg>';
+  }
+  function pinUrl(color) { return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(pinSvg(color).replace('class="gpin" ', '')); }
+
+  /* ---------- Leaflet (free fallback) ---------- */
+  function leafletApi(el) {
+    var map = L.map(el, { zoomControl: false, attributionControl: true }).setView(C.center, C.zoom);
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    var street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+    var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagery &copy; Esri' });
+    var group = L.layerGroup().addTo(map), markers = {}, selId = null, onPick = null;
+    function icon(v, sel) {
+      return L.divIcon({ className: sel ? 'sel' : '', html: pinSvg(COLORS[v.status]), iconSize: [32, 42], iconAnchor: [16, 40] });
+    }
+    return {
+      name: 'leaflet',
+      show: function (list, pick) {
+        onPick = pick; group.clearLayers(); markers = {};
+        list.forEach(function (v) {
+          var m = L.marker([v.lat, v.lng], { icon: icon(v, v.id === selId), title: v.en, keyboard: true });
+          m.on('click', function () { onPick(v.id); });
+          m.addTo(group); markers[v.id] = m;
+        });
+      },
+      select: function (v) {
+        if (selId && markers[selId]) markers[selId].setIcon(icon(DATA.villages.filter(function (x) { return x.id === selId; })[0], false));
+        selId = v ? v.id : null;
+        if (v && markers[v.id]) markers[v.id].setIcon(icon(v, true));
+      },
+      focus: function (v) { map.flyTo([v.lat, v.lng], Math.max(map.getZoom(), 13), { duration: .7 }); },
+      fit: function (list) {
+        if (!list.length) return;
+        map.fitBounds(L.latLngBounds(list.map(function (v) { return [v.lat, v.lng]; })), { padding: [60, 60], maxZoom: 13 });
+      },
+      satellite: function (on) { if (on) { map.removeLayer(street); sat.addTo(map); } else { map.removeLayer(sat); street.addTo(map); } },
+      resize: function () { map.invalidateSize(); }
+    };
+  }
+
+  /* ---------- Google Maps ---------- */
+  function googleApi(el) {
+    var map = new google.maps.Map(el, {
+      center: { lat: C.center[0], lng: C.center[1] }, zoom: C.zoom,
+      mapTypeControl: false, streetViewControl: false, fullscreenControl: false, clickableIcons: false,
+      gestureHandling: 'greedy', zoomControl: true
+    });
+    var markers = {}, selId = null, onPick = null;
+    function icon(v, sel) {
+      var w = sel ? 42 : 32, h = sel ? 55 : 42;
+      return { url: pinUrl(COLORS[v.status]), scaledSize: new google.maps.Size(w, h), anchor: new google.maps.Point(w / 2, h - 2) };
+    }
+    function byId(id) { return DATA.villages.filter(function (x) { return x.id === id; })[0]; }
+    return {
+      name: 'google',
+      show: function (list, pick) {
+        onPick = pick;
+        Object.keys(markers).forEach(function (k) { markers[k].setMap(null); }); markers = {};
+        list.forEach(function (v) {
+          var m = new google.maps.Marker({ position: { lat: v.lat, lng: v.lng }, map: map, title: v.en, icon: icon(v, v.id === selId) });
+          m.addListener('click', function () { onPick(v.id); });
+          markers[v.id] = m;
+        });
+      },
+      select: function (v) {
+        if (selId && markers[selId]) markers[selId].setIcon(icon(byId(selId), false));
+        selId = v ? v.id : null;
+        if (v && markers[v.id]) { markers[v.id].setIcon(icon(v, true)); markers[v.id].setZIndex(999); }
+      },
+      focus: function (v) { map.panTo({ lat: v.lat, lng: v.lng }); if (map.getZoom() < 13) map.setZoom(13); },
+      fit: function (list) {
+        if (!list.length) return;
+        var b = new google.maps.LatLngBounds();
+        list.forEach(function (v) { b.extend({ lat: v.lat, lng: v.lng }); });
+        map.fitBounds(b, 60);
+        google.maps.event.addListenerOnce(map, 'idle', function () { if (map.getZoom() > 13) map.setZoom(13); });
+      },
+      satellite: function (on) { map.setMapTypeId(on ? 'hybrid' : 'roadmap'); },
+      resize: function () { google.maps.event.trigger(map, 'resize'); }
+    };
+  }
+
+  function loadGoogle() {
+    return new Promise(function (resolve, reject) {
+      window.__gmReady = resolve;
+      window.gm_authFailure = function () { reject(new Error('Google Maps key rejected')); };
+      var s = document.createElement('script');
+      s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(C.googleMapsApiKey) + '&language=' + lang + '&callback=__gmReady';
+      s.async = true; s.onerror = function () { reject(new Error('Google Maps failed to load')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  /* ---------- rendering ---------- */
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.title = t('title');
+    document.querySelectorAll('[data-i18n]').forEach(function (n) { n.textContent = t(n.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function (n) { n.placeholder = t(n.getAttribute('data-i18n-ph')); });
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === lang); });
+    $('#sampleBanner').hidden = !DATA.sample;
+  }
+
+  function renderStats() {
+    var vs = DATA.villages;
+    var sum = function (k) { return vs.reduce(function (a, v) { return a + (v[k] || 0); }, 0); };
+    var items = [[vs.length, 'villages'], [sum('tanks'), 'tanks'], [sum('people'), 'people'], [DATA.districts.length, 'districts']];
+    $('#stats').innerHTML = items.map(function (i) { return '<div class="stat"><b>' + num(i[0]) + '</b><span>' + t(i[1]) + '</span></div>'; }).join('');
+  }
+
+  function renderChips() {
+    var d = [{ id: 'all', label: t('all') }].concat(DATA.districts.map(function (x) { return { id: x.id, label: lang === 'lo' ? x.lo : x.en }; }));
+    $('#districtChips').innerHTML = d.map(function (x) {
+      return '<button type="button" class="chip' + (state.district === x.id ? ' on' : '') + '" data-d="' + x.id + '">' + esc(x.label) + '</button>';
+    }).join('');
+    var s = ['all'].concat(STATUSES);
+    $('#statusChips').innerHTML = s.map(function (x) {
+      return '<button type="button" class="chip' + (state.status === x ? ' on' : '') + '" data-s="' + x + '">' + (x === 'all' ? '' : '<i class="dot ' + x + '"></i>') + t(x) + '</button>';
+    }).join('');
+    $('#legend').innerHTML = STATUSES.map(function (x) { return '<div><i class="dot ' + x + '"></i>' + t(x) + '</div>'; }).join('');
+  }
+
+  var DROP = '<svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2.500c-3.600 4.400-6 7.700-6 11a6 6 0 0 0 12 0c0-3.300-2.400-6.600-6-11z"/></svg>';
+
+  function renderList() {
+    var list = filtered();
+    $('#countText').textContent = t('showing', { n: num(list.length), t: num(DATA.villages.length) });
+    $('#resetBtn').style.visibility = (state.district !== 'all' || state.status !== 'all' || state.q) ? 'visible' : 'hidden';
+    $('#list').innerHTML = list.length ? list.map(function (v) {
+      return '<li class="item' + (state.selected === v.id ? ' sel' : '') + '" data-id="' + v.id + '" tabindex="0">' +
+        '<div class="pin ' + v.status + '">' + DROP + '</div>' +
+        '<div><h3>' + esc(vname(v)) + '</h3><p>' + esc(dname(v.district)) + ' · ' + t(v.status) + '</p></div>' +
+        '<div class="meta"><b>' + num(v.tanks) + '</b>' + t('tanks') + '</div></li>';
+    }).join('') : '<li class="empty">' + t('noResults') + '</li>';
+    return list;
+  }
+
+  function gmapsUrl(v) { return 'https://www.google.com/maps/search/?api=1&query=' + v.lat + ',' + v.lng; }
+  function dirUrl(v) { return 'https://www.google.com/maps/dir/?api=1&destination=' + v.lat + ',' + v.lng; }
+
+  function renderDetail() {
+    var el = $('#detail');
+    var v = DATA.villages.filter(function (x) { return x.id === state.selected; })[0];
+    if (!v) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML =
+      '<div class="hd"><button class="x" type="button" id="closeDetail" aria-label="' + t('close') + '">×</button>' +
+      '<h2>' + esc(vname(v)) + '</h2><div class="sub">' + t('district') + ' ' + esc(dname(v.district)) + '</div>' +
+      '<span class="badge ' + v.status + '">' + t(v.status) + '</span></div>' +
+      '<div class="facts">' +
+      '<div class="fact"><span>' + t('tanks') + '</span><b>' + num(v.tanks) + '</b></div>' +
+      '<div class="fact"><span>' + t('households') + '</span><b>' + num(v.households) + '</b></div>' +
+      '<div class="fact"><span>' + t('people') + '</span><b>' + num(v.people) + '</b></div>' +
+      '<div class="fact"><span>' + t('year') + '</span><b>' + v.year + '</b></div></div>' +
+      '<div class="acts"><a class="btn primary" target="_blank" rel="noopener" href="' + gmapsUrl(v) + '">' + t('openGmaps') + '</a>' +
+      '<a class="btn ghost" target="_blank" rel="noopener" href="' + dirUrl(v) + '">' + t('directions') + '</a></div>' +
+      '<div class="coords"><span>' + v.lat.toFixed(5) + ', ' + v.lng.toFixed(5) + '</span><button type="button" id="copyBtn">' + t('copyCoords') + '</button></div>';
+    $('#closeDetail').onclick = function () { select(null); };
+    $('#copyBtn').onclick = function () {
+      var txt = v.lat + ', ' + v.lng, b = this;
+      var done = function () { b.textContent = t('copied'); setTimeout(function () { b.textContent = t('copyCoords'); }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, done); else done();
+    };
+  }
+
+  function refresh(fit) {
+    var list = renderList();
+    if (mapApi) { mapApi.show(list, pick); if (state.selected) mapApi.select(DATA.villages.filter(function (v) { return v.id === state.selected; })[0]); if (fit) mapApi.fit(list); }
+  }
+
+  function select(id, fromList) {
+    state.selected = id;
+    var v = DATA.villages.filter(function (x) { return x.id === id; })[0] || null;
+    if (mapApi) { mapApi.select(v); if (v) mapApi.focus(v); }
+    renderList(); renderDetail();
+    if (v && fromList && window.matchMedia('(max-width:820px)').matches) setTab('map');
+  }
+  function pick(id) { select(id, false); var li = document.querySelector('.item[data-id="' + id + '"]'); if (li && li.scrollIntoView) li.scrollIntoView({ block: 'nearest' }); }
+
+  function setTab(tab) {
+    $('#app').dataset.tab = tab;
+    document.querySelectorAll('.tabbar button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
+    if (tab === 'map' && mapApi) setTimeout(function () { mapApi.resize(); }, 60);
+  }
+
+  /* ---------- events ---------- */
+  function bind() {
+    document.querySelectorAll('.lang button').forEach(function (b) {
+      b.onclick = function () {
+        lang = b.dataset.lang;
+        try { localStorage.setItem('donormap-lang', lang); } catch (e) {}
+        applyStatic(); renderStats(); renderChips(); renderList(); renderDetail();
+      };
+    });
+    $('#q').addEventListener('input', function (e) { state.q = e.target.value; refresh(true); });
+    $('#districtChips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; state.district = b.dataset.d; renderChips(); refresh(true); });
+    $('#statusChips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; state.status = b.dataset.s; renderChips(); refresh(true); });
+    $('#resetBtn').onclick = function () { state = { district: 'all', status: 'all', q: '', selected: state.selected }; $('#q').value = ''; renderChips(); refresh(true); };
+    $('#list').addEventListener('click', function (e) { var li = e.target.closest('.item'); if (li) select(Number(li.dataset.id), true); });
+    $('#list').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var li = e.target.closest('.item'); if (li) select(Number(li.dataset.id), true); } });
+    $('#fitBtn').onclick = function () { mapApi && mapApi.fit(filtered()); };
+    $('#satBtn').onclick = function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on); mapApi && mapApi.satellite(on); };
+    document.querySelectorAll('.tabbar button').forEach(function (b) { b.onclick = function () { setTab(b.dataset.tab); }; });
+    window.addEventListener('resize', function () { mapApi && mapApi.resize(); });
+  }
+
+
+  /* ---------- Excel loader ---------- */
+  var STATUS_MAP = { completed: 'completed', complete: 'completed', done: 'completed', 'ສຳເລັດແລ້ວ': 'completed', 'ສຳເລັດ': 'completed',
+    ongoing: 'ongoing', 'in progress': 'ongoing', inprogress: 'ongoing', 'under construction': 'ongoing', 'ກຳລັງກໍ່ສ້າງ': 'ongoing',
+    planned: 'planned', plan: 'planned', 'ແຜນງານ': 'planned' };
+  function loadScript(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  function slug(x) { return String(x).toLowerCase().replace(/\s+/g, '-'); }
+  function parseWorkbook(buf) {
+    var wb = XLSX.read(buf, { type: 'array' });
+    var ws = wb.Sheets['Villages'] || wb.Sheets[wb.SheetNames[0]];
+    return parseRows(XLSX.utils.sheet_to_json(ws, { defval: '' }));
+  }
+  function parseRows(rows) {
+    var districts = {}, villages = [], skipped = 0;
+    rows.forEach(function (raw) {
+      var r = {}; Object.keys(raw).forEach(function (k) { r[String(k).trim().toLowerCase()] = raw[k]; });
+      var lat = parseFloat(r.lat), lng = parseFloat(r.lng);
+      var vlo = String(r.village_lo || '').trim(), ven = String(r.village_en || '').trim();
+      if (isNaN(lat) || isNaN(lng) || (!vlo && !ven)) { if (vlo || ven) skipped++; return; }
+      var dlo = String(r.district_lo || '').trim(), den = String(r.district_en || '').trim();
+      var did = slug(den || dlo) || 'other';
+      if (!districts[did]) districts[did] = { id: did, lo: dlo || den, en: den || dlo };
+      villages.push({
+        id: villages.length + 1, district: did, lo: vlo || ven, en: ven || vlo,
+        status: STATUS_MAP[String(r.status || '').trim().toLowerCase()] || 'planned',
+        tanks: Number(r.tanks) || 0, households: Number(r.households) || 0, people: Number(r.people) || 0,
+        year: r.year || '', lat: lat, lng: lng
+      });
+    });
+    if (skipped) console.warn(skipped + ' Excel row(s) skipped: missing lat/lng.');
+    if (!villages.length) throw new Error('No valid villages in Excel file');
+    var isSample = villages.some(function (v) { return /^sample village/i.test(v.en); });
+    return { sample: isSample, districts: Object.keys(districts).map(function (k) { return districts[k]; }), villages: villages };
+  }
+  function parseCsv(text) {
+    var rows = [], row = [], f = '', q = false, i, c;
+    text = text.replace(/^\uFEFF/, '');
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(f); f = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); f = ''; rows.push(row); row = []; }
+      else f += c;
+    }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    var head = rows.shift() || [];
+    return rows.filter(function (r) { return r.join('') !== ''; }).map(function (r) { var o = {}; head.forEach(function (h, k) { o[h] = r[k] === undefined ? '' : r[k]; }); return o; });
+  }
+  function sheetCsvUrl(u) {
+    if (/output=csv|format=csv|tqx=out:csv/.test(u)) return u;
+    var m = u.match(/\/spreadsheets\/d\/([^\/]+)/);
+    if (!m) return u;
+    return 'https://docs.google.com/spreadsheets/d/' + m[1] + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(C.googleSheetTab || 'Villages');
+  }
+  function loadSheet() {
+    if (!C.googleSheetUrl) return Promise.reject(new Error('no Google Sheet configured'));
+    return fetch(sheetCsvUrl(C.googleSheetUrl), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (txt) { return parseRows(parseCsv(txt)); });
+  }
+  function loadExcel() {
+    if (!C.excelFile) return Promise.reject(new Error('no excel file configured'));
+    return fetch(C.excelFile + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+      .then(function (buf) { return (window.XLSX ? Promise.resolve() : loadScript(SHEETJS)).then(function () { return parseWorkbook(buf); }); });
+  }
+
+  /* ---------- boot ---------- */
+  function startLeaflet() {
+    var el = $('#map'); el.innerHTML = '';
+    if (typeof L === 'undefined') { el.innerHTML = '<div class="empty" style="padding-top:40vh">' + t('mapFail') + '</div>'; return; }
+    mapApi = leafletApi(el);
+  }
+  function ready() { refresh(true); }
+
+  function start() {
+    applyStatic(); renderStats(); renderChips(); bind();
+    if (C.googleMapsApiKey) {
+      loadGoogle().then(function () { mapApi = googleApi($('#map')); ready(); })
+        .catch(function (err) { console.warn(err.message + ' - using the free map instead.'); startLeaflet(); ready(); });
+    } else { startLeaflet(); ready(); }
+  }
+  function loadData() {
+    return loadSheet().catch(function (e) { if (C.googleSheetUrl) console.warn('Google Sheet not used (' + e.message + ')'); return loadExcel(); });
+  }
+  function liveRefresh() {
+    if (document.hidden || (!C.googleSheetUrl && !C.excelFile)) return;
+    loadData().then(function (d) {
+      if (JSON.stringify(d.villages) === JSON.stringify(DATA.villages)) return;
+      DATA = d;
+      if (state.district !== 'all' && !dist(state.district)) state.district = 'all';
+      if (state.selected && !DATA.villages.some(function (v) { return v.id === state.selected; })) state.selected = null;
+      applyStatic(); renderStats(); renderChips(); refresh(false); renderDetail();
+    }).catch(function () {});
+  }
+  setInterval(liveRefresh, (C.refreshSeconds || 60) * 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) liveRefresh(); });
+  loadSheet().catch(function (e) { if (C.googleSheetUrl) console.warn('Google Sheet not used (' + e.message + ')'); return loadExcel(); })
+    .then(function (d) { DATA = d; })
+    .catch(function (e) { console.warn('Excel not used (' + e.message + ') - using data/villages.js'); })
+    .then(start);
+})();

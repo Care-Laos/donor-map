@@ -1,0 +1,222 @@
+(function () {
+  'use strict';
+  var C = window.DONOR_CONFIG, $ = function (s) { return document.querySelector(s); };
+  var COLS = ['village_lo', 'village_en', 'district_lo', 'district_en', 'status', 'tanks', 'households', 'people', 'year', 'lat', 'lng'];
+  var STATUS_MAP = { completed: 'completed', complete: 'completed', 'ສຳເລັດແລ້ວ': 'completed', ongoing: 'ongoing', 'in progress': 'ongoing', 'ກຳລັງກໍ່ສ້າງ': 'ongoing', planned: 'planned', 'ແຜນງານ': 'planned' };
+  var T = {
+    lo: { adminTitle: 'ລະບົບຜູ້ດູແລ — ແຜນທີ່ໂຄງການ', viewSite: 'ເບິ່ງເວັບໄຊ', login: 'ເຂົ້າສູ່ລະບົບຜູ້ດູແລ', signIn: 'ເຂົ້າສູ່ລະບົບ', password: 'ລະຫັດຜ່ານ', search: 'ຄົ້ນຫາ…', add: 'ເພີ່ມບ້ານ', openExcel: 'ເປີດໄຟລ໌ Excel', exportExcel: 'ດາວໂຫຼດ Excel', save: 'ບັນທຶກ', village: 'ບ້ານ', district: 'ເມືອງ', statusL: 'ສະຖານະ', tanks: 'ຖັງນ້ຳ', people: 'ຜູ້ໄດ້ຮັບຜົນປະໂຫຍດ', coords: 'ພິກັດ', villageLo: 'ຊື່ບ້ານ (ລາວ)', villageEn: 'ຊື່ບ້ານ (English)', pickDistrict: 'ເລືອກເມືອງທີ່ມີແລ້ວ', districtLo: 'ເມືອງ (ລາວ)', districtEn: 'ເມືອງ (English)', year: 'ປີ', households: 'ຄົວເຮືອນ', pasteGm: 'ວາງພິກັດຈາກ Google Maps', pasteEx: 'ຕົວຢ່າງ: 21.6833, 102.1000', mapHint: 'ກົດໃສ່ແຜນທີ່ ຫຼື ລາກໝຸດ ເພື່ອກຳນົດຕຳແໜ່ງ', cancel: 'ຍົກເລີກ', saveRow: 'ຕົກລົງ', completed: 'ສຳເລັດແລ້ວ', ongoing: 'ກຳລັງກໍ່ສ້າງ', planned: 'ແຜນງານ', edit: 'ແກ້ໄຂ', del: 'ລຶບ', newV: 'ເພີ່ມບ້ານໃໝ່', editV: 'ແກ້ໄຂບ້ານ', confirmDel: 'ລຶບບ້ານນີ້ແທ້ບໍ?', badPw: 'ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ', needName: 'ກະລຸນາໃສ່ຊື່ບ້ານ', needCoord: 'ກະລຸນາໃສ່ພິກັດ (lat/lng) ໃຫ້ຖືກຕ້ອງ', saved: 'ບັນທຶກແລ້ວ ✓ ເວັບໄຊຈະອັບເດດອັດຕະໂນມັດ', saving: 'ກຳລັງບັນທຶກ…', failed: 'ບັນທຶກບໍ່ສຳເລັດ: ', unsaved: 'ມີການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ບັນທຶກ', loaded: 'ໂຫຼດຂໍ້ມູນແລ້ວ: ', modeOnline: 'ໂໝດອອນລາຍ (Google Sheet)', modeFile: 'ໂໝດໄຟລ໌ Excel', noteFile: 'ໂໝດໄຟລ໌: ແກ້ໄຂຂໍ້ມູນ ແລ້ວກົດ "ບັນທຶກ" ເພື່ອດາວໂຫຼດ villages.xlsx ໃໝ່ ຈາກນັ້ນອັບໂຫຼດແທນ data/villages.xlsx ໃນເວັບໄຊ. ຖ້າເປີດຈາກຄອມພິວເຕີໂດຍກົງ ໃຫ້ກົດ "ເປີດໄຟລ໌ Excel" ເພື່ອເລືອກໄຟລ໌.', noteOnline: 'ໂໝດອອນລາຍ: ກົດ "ບັນທຶກ" ເພື່ອສົ່ງການປ່ຽນແປງໄປ Google Sheet ເວັບໄຊຈະອັບເດດເອງ.', manageD: 'ຈັດການເມືອງ', addD: 'ເພີ່ມເມືອງ', distHint: 'ປ່ຽນຊື່ເມືອງຈະອັບເດດທຸກບ້ານໃນເມືອງນັ້ນ. ລຶບໄດ້ສະເພາະເມືອງທີ່ບໍ່ມີບ້ານ.', usedN: 'ບ້ານ', noXlsx: 'ບໍ່ສາມາດໂຫຼດຕົວອ່ານ Excel ໄດ້ (ຕ້ອງການອິນເຕີເນັດ)', empty: 'ຍັງບໍ່ມີຂໍ້ມູນ' },
+    en: { adminTitle: 'Admin — Project Map', viewSite: 'View site', login: 'Admin sign in', signIn: 'Sign in', password: 'Password', search: 'Search…', add: 'Add village', openExcel: 'Open Excel file', exportExcel: 'Download Excel', save: 'Save', village: 'Village', district: 'District', statusL: 'Status', tanks: 'Water tanks', people: 'People served', coords: 'Coordinates', villageLo: 'Village name (Lao)', villageEn: 'Village name (English)', pickDistrict: 'Choose an existing district', districtLo: 'District (Lao)', districtEn: 'District (English)', year: 'Year', households: 'Households', pasteGm: 'Paste coordinates from Google Maps', pasteEx: 'e.g. 21.6833, 102.1000', mapHint: 'Click the map or drag the pin to set the location', cancel: 'Cancel', saveRow: 'OK', completed: 'Completed', ongoing: 'In progress', planned: 'Planned', edit: 'Edit', del: 'Delete', newV: 'Add new village', editV: 'Edit village', confirmDel: 'Delete this village?', badPw: 'Wrong password', needName: 'Please enter a village name', needCoord: 'Please enter valid coordinates (lat/lng)', saved: 'Saved ✓ The website updates automatically', saving: 'Saving…', failed: 'Save failed: ', unsaved: 'You have unsaved changes', loaded: 'Loaded villages: ', modeOnline: 'Online mode (Google Sheet)', modeFile: 'Excel file mode', noteFile: 'File mode: edit the data, press "Save" to download a new villages.xlsx, then upload it to replace data/villages.xlsx on your website. If you opened this page straight from your computer, press "Open Excel file" to choose the file.', noteOnline: 'Online mode: press "Save" to send your changes to the Google Sheet. The website updates by itself.', manageD: 'Manage districts', addD: 'Add district', distHint: 'Renaming a district updates all its villages. Only districts with no villages can be deleted.', usedN: 'villages', noXlsx: 'Could not load the Excel reader (internet needed)', empty: 'No villages yet' }
+  };
+  var lang = 'lo', extra = [], rows = [], dirty = false, password = '', online = !!C.adminApiUrl, editIdx = -1, pm = null, pmark = null;
+  try { lang = localStorage.getItem('donormap-lang') || 'lo'; } catch (e) {}
+  function t(k) { return (T[lang] && T[lang][k]) || k; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function say(msg, cls) { var s = $('#status'); s.textContent = msg; s.className = 'status ' + (cls || ''); }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-t]').forEach(function (n) { n.textContent = t(n.dataset.t); });
+    document.querySelectorAll('[data-ph]').forEach(function (n) { n.placeholder = t(n.dataset.ph); });
+    document.querySelectorAll('.lang button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
+    document.querySelectorAll('#form select[name=status] option').forEach(function (o) { o.textContent = t(o.value); });
+    $('#modeTag').textContent = online ? t('modeOnline') : t('modeFile');
+    $('#modeNote').textContent = online ? t('noteOnline') : t('noteFile');
+    renderDistPick(); render();
+  }
+
+  /* ---------- data helpers ---------- */
+  function normRow(r0) {
+    var r = {}; Object.keys(r0).forEach(function (k) { r[String(k).trim().toLowerCase()] = r0[k]; });
+    var o = {}; COLS.forEach(function (c) { o[c] = r[c] === undefined ? '' : r[c]; });
+    o.status = STATUS_MAP[String(o.status).trim().toLowerCase()] || 'planned';
+    return o;
+  }
+  function fromSample() {
+    var D = window.DONOR_DATA; if (!D) return [];
+    return D.villages.map(function (v) {
+      var d = D.districts.filter(function (x) { return x.id === v.district; })[0] || {};
+      return { village_lo: v.lo, village_en: v.en, district_lo: d.lo, district_en: d.en, status: v.status, tanks: v.tanks, households: v.households, people: v.people, year: v.year, lat: v.lat, lng: v.lng };
+    });
+  }
+  function fromWorkbook(buf) {
+    var wb = XLSX.read(buf, { type: 'array' });
+    var ws = wb.Sheets.Villages || wb.Sheets[wb.SheetNames[0]];
+    var dws = wb.Sheets.Districts;
+    extra = dws ? XLSX.utils.sheet_to_json(dws, { defval: '' }).map(function (d) { return { lo: String(d.district_lo || ''), en: String(d.district_en || '') }; }) : [];
+    return XLSX.utils.sheet_to_json(ws, { defval: '' }).map(normRow).filter(function (r) { return r.village_lo || r.village_en; });
+  }
+  function districts() {
+    var seen = {}, out = [];
+    function add(lo, en) { var k = lo + '|' + en; if (!seen[k] && (lo || en)) { seen[k] = 1; out.push({ lo: lo, en: en }); } }
+    rows.forEach(function (r) { add(r.district_lo, r.district_en); });
+    extra.forEach(function (d) { add(d.lo, d.en); });
+    return out;
+  }
+
+  /* ---------- online API (Google Apps Script) ---------- */
+  function api(action, payload) {
+    var body = JSON.stringify(Object.assign({ action: action, password: password }, payload || {}));
+    return fetch(C.adminApiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.ok) throw new Error(j.error || 'error'); return j; });
+  }
+
+  /* ---------- table ---------- */
+  function nameOf(r) { return lang === 'lo' ? (r.village_lo || r.village_en) : (r.village_en || r.village_lo); }
+  function distOf(r) { return lang === 'lo' ? (r.district_lo || r.district_en) : (r.district_en || r.district_lo); }
+  function render() {
+    var q = $('#search').value.trim().toLowerCase(), html = '';
+    rows.forEach(function (r, i) {
+      var hay = (r.village_lo + ' ' + r.village_en + ' ' + r.district_lo + ' ' + r.district_en).toLowerCase();
+      if (q && hay.indexOf(q) < 0) return;
+      html += '<tr><td class="n">' + (i + 1) + '</td><td><b>' + esc(nameOf(r)) + '</b></td><td>' + esc(distOf(r)) + '</td>' +
+        '<td><span class="sbadge ' + r.status + '">' + t(r.status) + '</span></td><td>' + esc(r.tanks) + '</td><td>' + esc(r.people) + '</td>' +
+        '<td>' + (r.lat !== '' ? Number(r.lat).toFixed(4) + ', ' + Number(r.lng).toFixed(4) : '') + '</td>' +
+        '<td class="act"><button class="mini" data-e="' + i + '">' + t('edit') + '</button><button class="mini del" data-d="' + i + '">' + t('del') + '</button></td></tr>';
+    });
+    $('#rows').innerHTML = html || '<tr><td colspan="8" style="text-align:center;color:#5b707a;padding:26px">' + t('empty') + '</td></tr>';
+    $('#saveBtn').classList.toggle('dirty', dirty);
+  }
+  function markDirty() { dirty = true; say(t('unsaved')); render(); }
+
+  /* ---------- form ---------- */
+  function renderDistPick() {
+    var ds = districts();
+    $('#distPick').innerHTML = '<option value="">—</option>' + ds.map(function (d, i) { return '<option value="' + i + '">' + esc(d.lo) + ' / ' + esc(d.en) + '</option>'; }).join('');
+  }
+  function setLatLng(lat, lng, move) {
+    var f = $('#form'); f.lat.value = (+lat).toFixed(6); f.lng.value = (+lng).toFixed(6);
+    if (pm && pmark) { pmark.setLatLng([lat, lng]); if (move) pm.setView([lat, lng], Math.max(pm.getZoom(), 12)); }
+  }
+  function openForm(i) {
+    editIdx = i; var f = $('#form'), r = i >= 0 ? rows[i] : { status: 'planned', year: new Date().getFullYear() };
+    $('#dlgTitle').textContent = i >= 0 ? t('editV') : t('newV');
+    COLS.forEach(function (c) { f[c].value = r[c] === undefined ? '' : r[c]; });
+    $('#paste').value = ''; $('#formErr').textContent = ''; renderDistPick();
+    $('#dlg').showModal();
+    var lat = parseFloat(r.lat), lng = parseFloat(r.lng), has = !isNaN(lat) && !isNaN(lng);
+    if (typeof L !== 'undefined') {
+      setTimeout(function () {
+        if (!pm) {
+          pm = L.map('pickmap').setView(C.center, 9);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(pm);
+          pmark = L.marker(C.center, { draggable: true }).addTo(pm);
+          pm.on('click', function (e) { setLatLng(e.latlng.lat, e.latlng.lng); });
+          pmark.on('dragend', function () { var p = pmark.getLatLng(); setLatLng(p.lat, p.lng); });
+        }
+        pm.invalidateSize();
+        var pos = has ? [lat, lng] : C.center; pmark.setLatLng(pos); pm.setView(pos, has ? 13 : 9);
+      }, 60);
+    } else { $('#pickmap').style.display = 'none'; }
+  }
+  function submitForm() {
+    var f = $('#form'), o = {}; COLS.forEach(function (c) { o[c] = f[c].value.trim(); });
+    if (!o.village_lo && !o.village_en) { $('#formErr').textContent = t('needName'); return false; }
+    var lat = parseFloat(o.lat), lng = parseFloat(o.lng);
+    if (isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) { $('#formErr').textContent = t('needCoord'); return false; }
+    o.lat = lat; o.lng = lng;
+    ['tanks', 'households', 'people'].forEach(function (k) { o[k] = o[k] === '' ? 0 : Number(o[k]) || 0; });
+    if (editIdx >= 0) rows[editIdx] = o; else rows.push(o);
+    markDirty(); return true;
+  }
+
+
+  /* ---------- manage districts ---------- */
+  var dwork = [];
+  function dCount(d) { return d.oLo === null ? 0 : rows.filter(function (r) { return r.district_lo === d.oLo && r.district_en === d.oEn; }).length; }
+  function renderDist() {
+    $('#dlist').innerHTML = dwork.map(function (d, i) {
+      var n = dCount(d);
+      return '<div class="drow"><input data-i="' + i + '" data-k="lo" value="' + esc(d.lo) + '" placeholder="ລາວ"><input data-i="' + i + '" data-k="en" value="' + esc(d.en) + '" placeholder="English">' +
+        '<span class="cnt">' + n + ' ' + t('usedN') + '</span><button type="button" class="mini del" data-x="' + i + '"' + (n ? ' disabled' : '') + '>' + t('del') + '</button></div>';
+    }).join('');
+  }
+  function openDist() {
+    dwork = districts().map(function (d) { return { oLo: d.lo, oEn: d.en, lo: d.lo, en: d.en }; });
+    renderDist(); $('#ddlg').showModal();
+  }
+  function applyDist() {
+    var changed = false;
+    rows.forEach(function (r) {
+      var d = dwork.filter(function (x) { return x.oLo === r.district_lo && x.oEn === r.district_en; })[0];
+      if (d && (d.lo !== r.district_lo || d.en !== r.district_en)) { r.district_lo = d.lo.trim(); r.district_en = d.en.trim(); changed = true; }
+    });
+    var ne = dwork.filter(function (d) { return d.lo.trim() || d.en.trim(); }).map(function (d) { return { lo: d.lo.trim(), en: d.en.trim() }; });
+    if (JSON.stringify(ne) !== JSON.stringify(extra)) changed = true;
+    extra = ne;
+    if (changed) markDirty();
+    renderDistPick(); $('#ddlg').close();
+  }
+  $('#distBtn').onclick = openDist;
+  $('#distBtn2').onclick = openDist;
+  $('#dcancel').onclick = function () { $('#ddlg').close(); };
+  $('#dok').onclick = applyDist;
+  $('#dadd').onclick = function () { dwork.push({ oLo: null, oEn: null, lo: '', en: '' }); renderDist(); var ins = document.querySelectorAll('#dlist input'); if (ins.length) ins[ins.length - 2].focus(); };
+  $('#dlist').addEventListener('input', function (e) { var i = e.target.dataset.i; if (i !== undefined) dwork[+i][e.target.dataset.k] = e.target.value; });
+  $('#dlist').addEventListener('click', function (e) { var b = e.target.closest('button[data-x]'); if (b && !b.disabled) { dwork.splice(+b.dataset.x, 1); renderDist(); } });
+
+  /* ---------- save / export ---------- */
+  function exportExcel() {
+    if (typeof XLSX === 'undefined') { say(t('noXlsx'), 'bad'); return false; }
+    var ws = XLSX.utils.json_to_sheet(rows, { header: COLS }), wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Villages');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(districts().map(function (d) { return { district_lo: d.lo, district_en: d.en }; }), { header: ['district_lo', 'district_en'] }), 'Districts');
+    XLSX.writeFile(wb, 'villages.xlsx'); return true;
+  }
+  function save() {
+    if (online) {
+      say(t('saving'));
+      api('save', { rows: rows, districts: districts().map(function (d) { return { district_lo: d.lo, district_en: d.en }; }) }).then(function () { dirty = false; say(t('saved'), 'ok'); render(); })
+        .catch(function (e) { say(t('failed') + e.message, 'bad'); });
+    } else if (exportExcel()) { dirty = false; say(t('saved').split('✓')[0] + '✓ villages.xlsx', 'ok'); render(); }
+  }
+
+  /* ---------- boot ---------- */
+  function enter() {
+    $('#login').hidden = true; $('#main').hidden = false;
+    if (online) {
+      api('load').then(function (j) { rows = (j.rows || []).map(normRow); extra = (j.districts || []).map(function (d) { return { lo: String(d.district_lo || ''), en: String(d.district_en || '') }; }); say(t('loaded') + rows.length, 'ok'); applyLang(); })
+        .catch(function (e) { say(t('failed') + e.message, 'bad'); });
+    } else {
+      var done = function (r) { rows = r; say(t('loaded') + rows.length, 'ok'); applyLang(); };
+      fetch((C.excelFile || 'data/villages.xlsx') + '?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { done(fromWorkbook(b)); })
+        .catch(function () { done(fromSample()); });
+    }
+    applyLang();
+  }
+
+  document.querySelectorAll('.lang button').forEach(function (b) { b.onclick = function () { lang = b.dataset.lang; try { localStorage.setItem('donormap-lang', lang); } catch (e) {} applyLang(); }; });
+  $('#search').oninput = render;
+  $('#addBtn').onclick = function () { openForm(-1); };
+  $('#rows').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.e !== undefined) openForm(+b.dataset.e);
+    if (b.dataset.d !== undefined && confirm(t('confirmDel'))) { rows.splice(+b.dataset.d, 1); markDirty(); }
+  };
+  $('#cancel').onclick = function () { $('#dlg').close(); };
+  $('#form').addEventListener('submit', function (e) { if (!submitForm()) e.preventDefault(); });
+  $('#paste').oninput = function () {
+    var m = this.value.match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
+    if (m) setLatLng(parseFloat(m[1]), parseFloat(m[2]), true);
+  };
+  ['lat', 'lng'].forEach(function (n) { $('#form')[n].addEventListener('change', function () { var f = $('#form'), a = parseFloat(f.lat.value), b = parseFloat(f.lng.value); if (!isNaN(a) && !isNaN(b) && pm) setLatLng(a, b, true); }); });
+  $('#distPick').onchange = function () { var d = districts()[+this.value]; if (d) { var f = $('#form'); f.district_lo.value = d.lo; f.district_en.value = d.en; } };
+  $('#saveBtn').onclick = save;
+  $('#exportBtn').onclick = exportExcel;
+  $('#fileIn').onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    if (typeof XLSX === 'undefined') { say(t('noXlsx'), 'bad'); return; }
+    var rd = new FileReader();
+    rd.onload = function () { try { rows = fromWorkbook(rd.result); dirty = true; say(t('loaded') + rows.length + ' — ' + t('unsaved')); render(); renderDistPick(); } catch (e) { say(t('failed') + e.message, 'bad'); } };
+    rd.readAsArrayBuffer(f); this.value = '';
+  };
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  $('#loginForm').onsubmit = function (e) {
+    e.preventDefault(); password = $('#pw').value; $('#loginErr').textContent = '';
+    api('ping').then(enter).catch(function (er) { $('#loginErr').textContent = er.message === 'auth' ? t('badPw') : t('failed') + er.message; });
+  };
+
+  applyLang();
+  if (online) { $('#login').hidden = false; } else { enter(); }
+})();
