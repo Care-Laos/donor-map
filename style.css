@@ -124,3 +124,20 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   .tool span{display:none}
   .tool{padding:10px}
 }
+
+/* photos */
+.detail{max-height:calc(100% - 24px);overflow-y:auto}
+.gallery{position:relative;background:#0b2a31}
+.gallery .hero{width:100%;height:190px;object-fit:cover;display:block;cursor:zoom-in}
+.gallery .strip{display:flex;gap:4px;padding:4px;overflow-x:auto;background:#0b2a31}
+.gallery .strip img{width:54px;height:54px;object-fit:cover;border-radius:6px;cursor:pointer;flex:none;opacity:.9}
+.gallery .strip img:hover{opacity:1}
+.pcount{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:.72rem;padding:2px 9px;border-radius:999px}
+.detail .hd .x{z-index:2}
+.gallery + .hd{padding-top:12px}
+.lightbox{position:fixed;inset:0;background:rgba(5,15,18,.92);z-index:3000;display:flex;align-items:center;justify-content:center}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:94vw;max-height:88vh;border-radius:8px;object-fit:contain}
+.lightbox button{position:absolute;border:0;background:rgba(255,255,255,.16);color:#fff;width:44px;height:44px;border-radius:50%;font-size:1.8rem;cursor:pointer;line-height:1}
+.lightbox .lx{top:16px;right:16px}.lightbox .prev{left:14px}.lightbox .next{right:14px}
+.detail .hd{position:static}

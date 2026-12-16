@@ -67,6 +67,16 @@
     </div>
     <div id="pickmap"></div>
     <p class="hint" data-t="mapHint"></p>
+    <div class="photos">
+      <span class="lbl" data-t="photos"></span>
+      <div id="thumbs" class="thumbs"></div>
+      <div class="pickrow">
+        <label class="btn ghostb"><span data-t="addPhotos"></span><input id="photoIn" type="file" accept="image/*" multiple hidden></label>
+        <input id="photoLink" data-ph="photoLinkPh">
+        <button type="button" class="btn ghostb" id="photoLinkBtn" data-t="addLink"></button>
+      </div>
+      <p class="hint" id="photoMsg"></p>
+    </div>
     <p class="err" id="formErr"></p>
     <div class="acts">
       <button type="button" class="btn ghostb" id="cancel" data-t="cancel"></button>

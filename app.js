@@ -180,6 +180,41 @@
     return list;
   }
 
+  function photoUrl(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w; }
+  function galleryHtml(v) {
+    var ps = v.photos || [];
+    if (!ps.length) return '';
+    return '<div class="gallery"><img class="hero" data-p="0" src="' + photoUrl(ps[0], 800) + '" alt="' + esc(vname(v)) + '" loading="lazy">' +
+      (ps.length > 1 ? '<div class="strip">' + ps.map(function (id, i) { return '<img data-p="' + i + '" src="' + photoUrl(id, 200) + '" alt="" loading="lazy">'; }).join('') + '</div>' : '') +
+      (ps.length > 1 ? '<span class="pcount">' + ps.length + '</span>' : '') + '</div>';
+  }
+  var lb = { list: [], i: 0 };
+  function lightbox(list, i) {
+    lb.list = list; lb.i = i;
+    var el = document.getElementById('lightbox');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'lightbox'; el.className = 'lightbox';
+      el.innerHTML = '<button type="button" class="lx" data-a="close" aria-label="close">×</button><button type="button" class="ln prev" data-a="prev">‹</button><img alt=""><button type="button" class="ln next" data-a="next">›</button>';
+      el.addEventListener('click', function (e) {
+        var a = e.target.dataset.a;
+        if (a === 'prev') lb.i = (lb.i + lb.list.length - 1) % lb.list.length;
+        else if (a === 'next') lb.i = (lb.i + 1) % lb.list.length;
+        else if (a === 'close' || e.target === el) { el.hidden = true; return; }
+        else return;
+        el.querySelector('img').src = photoUrl(lb.list[lb.i], 1600);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (el.hidden) return;
+        if (e.key === 'Escape') el.hidden = true;
+        if (e.key === 'ArrowLeft') el.querySelector('.prev').click();
+        if (e.key === 'ArrowRight') el.querySelector('.next').click();
+      });
+      document.body.appendChild(el);
+    }
+    el.querySelector('.prev').style.display = el.querySelector('.next').style.display = list.length > 1 ? '' : 'none';
+    el.querySelector('img').src = photoUrl(list[i], 1600); el.hidden = false;
+  }
+
   function gmapsUrl(v) { return 'https://www.google.com/maps/search/?api=1&query=' + v.lat + ',' + v.lng; }
   function dirUrl(v) { return 'https://www.google.com/maps/dir/?api=1&destination=' + v.lat + ',' + v.lng; }
 
@@ -189,6 +224,7 @@
     if (!v) { el.hidden = true; return; }
     el.hidden = false;
     el.innerHTML =
+      galleryHtml(v) +
       '<div class="hd"><button class="x" type="button" id="closeDetail" aria-label="' + t('close') + '">×</button>' +
       '<h2>' + esc(vname(v)) + '</h2><div class="sub">' + t('district') + ' ' + esc(dname(v.district)) + '</div>' +
       '<span class="badge ' + v.status + '">' + t(v.status) + '</span></div>' +
@@ -201,6 +237,7 @@
       '<a class="btn ghost" target="_blank" rel="noopener" href="' + dirUrl(v) + '">' + t('directions') + '</a></div>' +
       '<div class="coords"><span>' + v.lat.toFixed(5) + ', ' + v.lng.toFixed(5) + '</span><button type="button" id="copyBtn">' + t('copyCoords') + '</button></div>';
     $('#closeDetail').onclick = function () { select(null); };
+    el.querySelectorAll('.gallery img').forEach(function (im) { im.onclick = function () { lightbox(v.photos, +im.dataset.p); }; });
     $('#copyBtn').onclick = function () {
       var txt = v.lat + ', ' + v.lng, b = this;
       var done = function () { b.textContent = t('copied'); setTimeout(function () { b.textContent = t('copyCoords'); }, 1600); };
@@ -275,7 +312,8 @@
         id: villages.length + 1, district: did, lo: vlo || ven, en: ven || vlo,
         status: STATUS_MAP[String(r.status || '').trim().toLowerCase()] || 'planned',
         tanks: Number(r.tanks) || 0, households: Number(r.households) || 0, people: Number(r.people) || 0,
-        year: r.year || '', lat: lat, lng: lng
+        year: r.year || '', lat: lat, lng: lng,
+        photos: String(r.photos || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean)
       });
     });
     if (skipped) console.warn(skipped + ' Excel row(s) skipped: missing lat/lng.');
