@@ -385,6 +385,40 @@
   }
   setInterval(liveRefresh, (C.refreshSeconds || 60) * 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) liveRefresh(); });
+  /* ---------- visitor feedback (private: goes to the admin) ---------- */
+  (function feedback() {
+    var openBtn = $('#fbOpen'), dlg = $('#fbdlg');
+    if (!openBtn || !dlg || !C.adminApiUrl || typeof dlg.showModal !== 'function') return;
+    openBtn.hidden = false;
+    var st = $('#fbStatus'), sendBtn = $('#fbSend'), cid = '';
+    try { cid = localStorage.getItem('donormap-cid'); if (!cid) { cid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('donormap-cid', cid); } } catch (e) { cid = Math.random().toString(36).slice(2); }
+    function say(k, cls) { st.textContent = k ? t(k) : ''; st.className = 'fbstatus ' + (cls || ''); }
+    function sel() { return DATA.villages.filter(function (x) { return x.id === state.selected; })[0]; }
+    openBtn.onclick = function () {
+      var v = sel(), a = $('#fbAbout');
+      a.hidden = !v; if (v) a.textContent = t('fbAbout', { v: vname(v) });
+      say(''); sendBtn.disabled = false; dlg.showModal();
+    };
+    $('#fbCancel').onclick = function () { dlg.close(); };
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    $('#fbform').onsubmit = function (e) {
+      e.preventDefault();
+      var msg = $('#fbMsg').value.trim();
+      if (msg.length < 3) { say('fbShort', 'bad'); return; }
+      var v = sel();
+      sendBtn.disabled = true; say('fbSending');
+      fetch(C.adminApiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
+        body: JSON.stringify({ action: 'feedback', name: $('#fbName').value, email: $('#fbEmail').value, message: msg, website: $('#fbWeb').value, village: v ? (v.lo || v.en) : '', lang: lang, cid: cid }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j.ok) throw new Error(j.error || 'error');
+          say('fbThanks', 'ok'); $('#fbMsg').value = '';
+          setTimeout(function () { if (dlg.open) dlg.close(); }, 1800);
+        })
+        .catch(function (err) { sendBtn.disabled = false; say(err.message === 'limit' ? 'fbLimit' : 'fbFail', 'bad'); });
+    };
+  })();
+
   loadSheet().catch(function (e) { if (C.googleSheetUrl) console.warn('Google Sheet not used (' + e.message + ')'); return loadExcel(); })
     .then(function (d) { DATA = d; })
     .catch(function (e) { console.warn('Excel not used (' + e.message + ') - using data/villages.js'); })

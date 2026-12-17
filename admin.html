@@ -7,7 +7,7 @@
 <title>Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="admin.css?v=3">
+<link rel="stylesheet" href="admin.css?v=4">
 </head>
 <body>
 <header class="bar">
@@ -34,6 +34,7 @@
     <button class="btn primary" id="addBtn">＋ <span data-t="add"></span></button>
     <label class="btn ghostb"><span data-t="openExcel"></span><input id="fileIn" type="file" accept=".xlsx,.xls,.csv" hidden></label>
     <button class="btn ghostb" id="distBtn" data-t="manageD"></button>
+    <button class="btn ghostb" id="fbBtn" hidden><span data-t="feedback"></span> <span class="badge" id="fbBadge" hidden></span></button>
     <button class="btn ghostb" id="exportBtn" data-t="exportExcel"></button>
     <button class="btn save" id="saveBtn" data-t="save"></button>
   </div>
@@ -85,6 +86,14 @@
   </form>
 </dialog>
 
+<dialog id="fbdlg">
+  <div id="fbbox">
+    <h2 data-t="feedback"></h2>
+    <div id="fblist"></div>
+    <div class="acts"><button type="button" class="btn ghostb" id="fbClose" data-t="cancel"></button></div>
+  </div>
+</dialog>
+
 <dialog id="ddlg">
   <div id="dform">
     <h2 data-t="manageD"></h2>
@@ -102,6 +111,6 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="config.js"></script>
 <script src="villages.js"></script>
-<script src="admin.js?v=3"></script>
+<script src="admin.js?v=4"></script>
 </body>
 </html>
