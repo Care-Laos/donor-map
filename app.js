@@ -8,7 +8,16 @@
 
   /* ---------- state ---------- */
   var lang = initialLang();
-  var state = { district: 'all', status: 'all', q: '', selected: null };
+  var DEFAULT_PROV = { lo: 'ຜົ້ງສາລີ', en: 'Phongsaly' };
+  var state = { province: 'all', district: 'all', status: 'all', q: '', selected: null };
+  function normalize(D) {   // older data (built-in sample) has no provinces: give everything one default province
+    if (!D.provinces || !D.provinces.length) D.provinces = [{ id: 'default', lo: DEFAULT_PROV.lo, en: DEFAULT_PROV.en }];
+    var pid = D.provinces[0].id;
+    D.districts.forEach(function (d) { if (!d.province) d.province = pid; });
+    D.villages.forEach(function (v) { if (!v.province) { var d = D.districts.filter(function (x) { return x.id === v.district; })[0]; v.province = d ? d.province : pid; } });
+    return D;
+  }
+  DATA = normalize(DATA);
   var mapApi = null;
 
   function initialLang() {
@@ -24,6 +33,9 @@
   }
   function vname(v) { return lang === 'lo' ? v.lo : v.en; }
   function dist(id) { return DATA.districts.filter(function (d) { return d.id === id; })[0]; }
+  function prov(id) { return DATA.provinces.filter(function (p) { return p.id === id; })[0]; }
+  function pname(id) { var p = prov(id); return p ? (lang === 'lo' ? p.lo : p.en) : ''; }
+  function multiProv() { return DATA.provinces.length > 1; }
   function dname(id) { var d = dist(id); return d ? (lang === 'lo' ? d.lo : d.en) : ''; }
   function num(n) { return Number(n).toLocaleString(lang === 'lo' ? 'lo-LA' : 'en-US'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -32,10 +44,11 @@
   function filtered() {
     var q = state.q.trim().toLowerCase();
     return DATA.villages.filter(function (v) {
+      if (state.province !== 'all' && v.province !== state.province) return false;
       if (state.district !== 'all' && v.district !== state.district) return false;
       if (state.status !== 'all' && v.status !== state.status) return false;
       if (q) {
-        var hay = (v.lo + ' ' + v.en + ' ' + dist(v.district).lo + ' ' + dist(v.district).en).toLowerCase();
+        var pv = prov(v.province) || {}; var hay = (v.lo + ' ' + v.en + ' ' + dist(v.district).lo + ' ' + dist(v.district).en + ' ' + (pv.lo || '') + ' ' + (pv.en || '')).toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -150,13 +163,22 @@
     var vs = DATA.villages;
     var sum = function (k) { return vs.reduce(function (a, v) { return a + (v[k] || 0); }, 0); };
     var items = [[vs.length, 'villages'], [sum('tanks'), 'tanks'], [sum('people'), 'people'], [DATA.districts.length, 'districts']];
+    if (multiProv()) items.push([DATA.provinces.length, 'provinces']);
+    $('#stats').style.gridTemplateColumns = 'repeat(' + items.length + ',1fr)';
     $('#stats').innerHTML = items.map(function (i) { return '<div class="stat"><b>' + num(i[0]) + '</b><span>' + t(i[1]) + '</span></div>'; }).join('');
   }
 
   function renderChips() {
-    var d = [{ id: 'all', label: t('all') }].concat(DATA.districts.map(function (x) { return { id: x.id, label: lang === 'lo' ? x.lo : x.en }; }));
+    var pc = $('#provinceChips');
+    if (multiProv()) {
+      pc.style.display = '';
+      pc.innerHTML = [{ id: 'all', label: t('all') }].concat(DATA.provinces.map(function (x) { return { id: x.id, label: lang === 'lo' ? x.lo : x.en }; })).map(function (x) {
+        return '<button type="button" class="chip' + (state.province === x.id ? ' on' : '') + '" data-p="' + esc(x.id) + '">' + esc(x.label) + '</button>';
+      }).join('');
+    } else { pc.style.display = 'none'; pc.innerHTML = ''; }
+    var d = [{ id: 'all', label: t('all') }].concat(DATA.districts.filter(function (x) { return state.province === 'all' || x.province === state.province; }).map(function (x) { return { id: x.id, label: lang === 'lo' ? x.lo : x.en }; }));
     $('#districtChips').innerHTML = d.map(function (x) {
-      return '<button type="button" class="chip' + (state.district === x.id ? ' on' : '') + '" data-d="' + x.id + '">' + esc(x.label) + '</button>';
+      return '<button type="button" class="chip' + (state.district === x.id ? ' on' : '') + '" data-d="' + esc(x.id) + '">' + esc(x.label) + '</button>';
     }).join('');
     var s = ['all'].concat(STATUSES);
     $('#statusChips').innerHTML = s.map(function (x) {
@@ -170,11 +192,11 @@
   function renderList() {
     var list = filtered();
     $('#countText').textContent = t('showing', { n: num(list.length), t: num(DATA.villages.length) });
-    $('#resetBtn').style.visibility = (state.district !== 'all' || state.status !== 'all' || state.q) ? 'visible' : 'hidden';
+    $('#resetBtn').style.visibility = (state.province !== 'all' || state.district !== 'all' || state.status !== 'all' || state.q) ? 'visible' : 'hidden';
     $('#list').innerHTML = list.length ? list.map(function (v) {
       return '<li class="item' + (state.selected === v.id ? ' sel' : '') + '" data-id="' + v.id + '" tabindex="0">' +
         '<div class="pin ' + v.status + '">' + DROP + '</div>' +
-        '<div><h3>' + esc(vname(v)) + '</h3><p>' + esc(dname(v.district)) + ' · ' + t(v.status) + '</p></div>' +
+        '<div><h3>' + esc(vname(v)) + '</h3><p>' + (multiProv() ? esc(pname(v.province)) + ' · ' : '') + esc(dname(v.district)) + ' · ' + t(v.status) + '</p></div>' +
         '<div class="meta"><b>' + num(v.tanks) + '</b>' + t('tanks') + '</div></li>';
     }).join('') : '<li class="empty">' + t('noResults') + '</li>';
     return list;
@@ -226,7 +248,7 @@
     el.innerHTML =
       galleryHtml(v) +
       '<div class="hd"><button class="x" type="button" id="closeDetail" aria-label="' + t('close') + '">×</button>' +
-      '<h2>' + esc(vname(v)) + '</h2><div class="sub">' + t('district') + ' ' + esc(dname(v.district)) + '</div>' +
+      '<h2>' + esc(vname(v)) + '</h2><div class="sub">' + (multiProv() ? t('province') + ' ' + esc(pname(v.province)) + ' · ' : '') + t('district') + ' ' + esc(dname(v.district)) + '</div>' +
       '<span class="badge ' + v.status + '">' + t(v.status) + '</span></div>' +
       '<div class="facts">' +
       '<div class="fact"><span>' + t('tanks') + '</span><b>' + num(v.tanks) + '</b></div>' +
@@ -275,9 +297,14 @@
       };
     });
     $('#q').addEventListener('input', function (e) { state.q = e.target.value; refresh(true); });
+    $('#provinceChips').addEventListener('click', function (e) {
+      var b = e.target.closest('.chip'); if (!b) return; state.province = b.dataset.p;
+      var d = dist(state.district); if (state.district !== 'all' && (!d || (state.province !== 'all' && d.province !== state.province))) state.district = 'all';
+      renderChips(); refresh(true);
+    });
     $('#districtChips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; state.district = b.dataset.d; renderChips(); refresh(true); });
     $('#statusChips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; state.status = b.dataset.s; renderChips(); refresh(true); });
-    $('#resetBtn').onclick = function () { state = { district: 'all', status: 'all', q: '', selected: state.selected }; $('#q').value = ''; renderChips(); refresh(true); };
+    $('#resetBtn').onclick = function () { state = { province: 'all', district: 'all', status: 'all', q: '', selected: state.selected }; $('#q').value = ''; renderChips(); refresh(true); };
     $('#list').addEventListener('click', function (e) { var li = e.target.closest('.item'); if (li) select(Number(li.dataset.id), true); });
     $('#list').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var li = e.target.closest('.item'); if (li) select(Number(li.dataset.id), true); } });
     $('#fitBtn').onclick = function () { mapApi && mapApi.fit(filtered()); };
@@ -299,17 +326,21 @@
     return parseRows(XLSX.utils.sheet_to_json(ws, { defval: '' }));
   }
   function parseRows(rows) {
-    var districts = {}, villages = [], skipped = 0;
+    var provinces = {}, districts = {}, villages = [], skipped = 0;
     rows.forEach(function (raw) {
       var r = {}; Object.keys(raw).forEach(function (k) { r[String(k).trim().toLowerCase()] = raw[k]; });
       var lat = parseFloat(r.lat), lng = parseFloat(r.lng);
       var vlo = String(r.village_lo || '').trim(), ven = String(r.village_en || '').trim();
       if (isNaN(lat) || isNaN(lng) || (!vlo && !ven)) { if (vlo || ven) skipped++; return; }
       var dlo = String(r.district_lo || '').trim(), den = String(r.district_en || '').trim();
-      var did = slug(den || dlo) || 'other';
-      if (!districts[did]) districts[did] = { id: did, lo: dlo || den, en: den || dlo };
+      var plo = String(r.province_lo || '').trim(), pen = String(r.province_en || '').trim();
+      if (!plo && !pen) { plo = DEFAULT_PROV.lo; pen = DEFAULT_PROV.en; }
+      var pid = slug(pen || plo) || 'province';
+      if (!provinces[pid]) provinces[pid] = { id: pid, lo: plo || pen, en: pen || plo };
+      var did = pid + '/' + (slug(den || dlo) || 'other');
+      if (!districts[did]) districts[did] = { id: did, province: pid, lo: dlo || den, en: den || dlo };
       villages.push({
-        id: villages.length + 1, district: did, lo: vlo || ven, en: ven || vlo,
+        id: villages.length + 1, province: pid, district: did, lo: vlo || ven, en: ven || vlo,
         status: STATUS_MAP[String(r.status || '').trim().toLowerCase()] || 'planned',
         tanks: Number(r.tanks) || 0, households: Number(r.households) || 0, people: Number(r.people) || 0,
         year: r.year || '', lat: lat, lng: lng,
@@ -319,7 +350,7 @@
     if (skipped) console.warn(skipped + ' Excel row(s) skipped: missing lat/lng.');
     if (!villages.length) throw new Error('No valid villages in Excel file');
     var isSample = villages.some(function (v) { return /^sample village/i.test(v.en); });
-    return { sample: isSample, districts: Object.keys(districts).map(function (k) { return districts[k]; }), villages: villages };
+    return { sample: isSample, provinces: Object.keys(provinces).map(function (k) { return provinces[k]; }), districts: Object.keys(districts).map(function (k) { return districts[k]; }), villages: villages };
   }
   function parseCsv(text) {
     var rows = [], row = [], f = '', q = false, i, c;
@@ -405,6 +436,7 @@
     loadData().then(function (d) {
       if (JSON.stringify(d.villages) === JSON.stringify(DATA.villages)) return;
       DATA = d;
+      if (state.province !== 'all' && !prov(state.province)) state.province = 'all';
       if (state.district !== 'all' && !dist(state.district)) state.district = 'all';
       if (state.selected && !DATA.villages.some(function (v) { return v.id === state.selected; })) state.selected = null;
       applyStatic(); renderStats(); renderChips(); refresh(false); renderDetail();

@@ -44,6 +44,8 @@ window.I18N = {
     fbShort: "ກະລຸນາຂຽນຂໍ້ຄວາມ",
     fbFail: "ສົ່ງບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່",
     fbLimit: "ສົ່ງຫຼາຍເກີນໄປ ກະລຸນາລອງໃໝ່ພາຍຫຼັງ",
+    province: "ແຂວງ",
+    provinces: "ແຂວງ",
     villagePrefix: ""
   },
   en: {
@@ -91,6 +93,8 @@ window.I18N = {
     fbShort: "Please write a message",
     fbFail: "Could not send — please try again",
     fbLimit: "Too many messages — please try again later",
+    province: "Province",
+    provinces: "Provinces",
     villagePrefix: ""
   }
 };

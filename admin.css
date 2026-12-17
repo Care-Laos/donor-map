@@ -85,3 +85,9 @@ dialog{margin:auto}
 .snf{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:600;color:#5b707a}
 .snf input{font:inherit;font-size:.95rem;font-weight:400;color:#10242b;padding:10px 12px;border:1.5px solid #e3ebee;border-radius:12px;background:#fff}
 .snmsg{min-height:1.2em;font-size:.85rem;font-weight:600}.snmsg.ok{color:#12935f}.snmsg.bad{color:#c0392b}
+
+/* provinces */
+#pform{padding:20px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+#plist{display:flex;flex-direction:column;gap:8px}
+dialog#pdlg{width:min(620px,96vw)}
+.provfilter{padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:.88rem;max-width:200px}

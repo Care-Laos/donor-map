@@ -7,7 +7,7 @@
 <title>Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="admin.css?v=5">
+<link rel="stylesheet" href="admin.css?v=6">
 </head>
 <body>
 <header class="bar">
@@ -33,6 +33,8 @@
     <input id="search" type="search" data-ph="search">
     <button class="btn primary" id="addBtn">＋ <span data-t="add"></span></button>
     <label class="btn ghostb"><span data-t="openExcel"></span><input id="fileIn" type="file" accept=".xlsx,.xls,.csv" hidden></label>
+    <select id="provFilter" class="provfilter" hidden></select>
+    <button class="btn ghostb" id="provBtn" data-t="manageP"></button>
     <button class="btn ghostb" id="distBtn" data-t="manageD"></button>
     <button class="btn ghostb" id="nameBtn" hidden data-t="siteName"></button>
     <button class="btn ghostb" id="fbBtn" hidden><span data-t="feedback"></span> <span class="badge" id="fbBadge" hidden></span></button>
@@ -54,6 +56,9 @@
     <div class="grid">
       <label><span data-t="villageLo"></span><input name="village_lo"></label>
       <label><span data-t="villageEn"></span><input name="village_en"></label>
+      <label class="full"><span data-t="pickProvince"></span><div class="pickrow"><select id="provPick"></select><button type="button" class="btn ghostb" id="provBtn2" data-t="manageP"></button></div></label>
+      <label><span data-t="provinceLo"></span><input name="province_lo"></label>
+      <label><span data-t="provinceEn"></span><input name="province_en"></label>
       <label class="full"><span data-t="pickDistrict"></span><div class="pickrow"><select id="distPick"></select><button type="button" class="btn ghostb" id="distBtn2" data-t="manageD"></button></div></label>
       <label><span data-t="districtLo"></span><input name="district_lo"></label>
       <label><span data-t="districtEn"></span><input name="district_en"></label>
@@ -111,6 +116,19 @@
   </div>
 </dialog>
 
+<dialog id="pdlg">
+  <div id="pform">
+    <h2 data-t="manageP"></h2>
+    <p class="hint" data-t="provHint"></p>
+    <div id="plist"></div>
+    <button type="button" class="btn ghostb" id="padd">＋ <span data-t="addP"></span></button>
+    <div class="acts">
+      <button type="button" class="btn ghostb" id="pcancel" data-t="cancel"></button>
+      <button type="button" class="btn primary" id="pok" data-t="saveRow"></button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="ddlg">
   <div id="dform">
     <h2 data-t="manageD"></h2>
@@ -128,6 +146,6 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="config.js"></script>
 <script src="villages.js"></script>
-<script src="admin.js?v=5"></script>
+<script src="admin.js?v=6"></script>
 </body>
 </html>

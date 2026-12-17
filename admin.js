@@ -1,13 +1,14 @@
 (function () {
   'use strict';
   var C = window.DONOR_CONFIG, $ = function (s) { return document.querySelector(s); };
-  var COLS = ['village_lo', 'village_en', 'district_lo', 'district_en', 'status', 'tanks', 'households', 'people', 'year', 'lat', 'lng', 'photos'];
+  var COLS = ['village_lo', 'village_en', 'district_lo', 'district_en', 'status', 'tanks', 'households', 'people', 'year', 'lat', 'lng', 'photos', 'province_lo', 'province_en'];
   var STATUS_MAP = { completed: 'completed', complete: 'completed', 'ສຳເລັດແລ້ວ': 'completed', ongoing: 'ongoing', 'in progress': 'ongoing', 'ກຳລັງກໍ່ສ້າງ': 'ongoing', planned: 'planned', 'ແຜນງານ': 'planned' };
   var T = {
-    lo: { adminTitle: 'ລະບົບຜູ້ດູແລ — ແຜນທີ່ໂຄງການ', viewSite: 'ເບິ່ງເວັບໄຊ', login: 'ເຂົ້າສູ່ລະບົບຜູ້ດູແລ', signIn: 'ເຂົ້າສູ່ລະບົບ', password: 'ລະຫັດຜ່ານ', search: 'ຄົ້ນຫາ…', add: 'ເພີ່ມບ້ານ', openExcel: 'ເປີດໄຟລ໌ Excel', exportExcel: 'ດາວໂຫຼດ Excel', save: 'ບັນທຶກ', village: 'ບ້ານ', district: 'ເມືອງ', statusL: 'ສະຖານະ', tanks: 'ຖັງນ້ຳ', people: 'ຜູ້ໄດ້ຮັບຜົນປະໂຫຍດ', coords: 'ພິກັດ', villageLo: 'ຊື່ບ້ານ (ລາວ)', villageEn: 'ຊື່ບ້ານ (English)', pickDistrict: 'ເລືອກເມືອງທີ່ມີແລ້ວ', districtLo: 'ເມືອງ (ລາວ)', districtEn: 'ເມືອງ (English)', year: 'ປີ', households: 'ຄົວເຮືອນ', pasteGm: 'ວາງພິກັດຈາກ Google Maps', pasteEx: 'ຕົວຢ່າງ: 21.6833, 102.1000', mapHint: 'ກົດໃສ່ແຜນທີ່ ຫຼື ລາກໝຸດ ເພື່ອກຳນົດຕຳແໜ່ງ', cancel: 'ຍົກເລີກ', saveRow: 'ຕົກລົງ', completed: 'ສຳເລັດແລ້ວ', ongoing: 'ກຳລັງກໍ່ສ້າງ', planned: 'ແຜນງານ', edit: 'ແກ້ໄຂ', del: 'ລຶບ', newV: 'ເພີ່ມບ້ານໃໝ່', editV: 'ແກ້ໄຂບ້ານ', confirmDel: 'ລຶບບ້ານນີ້ແທ້ບໍ?', badPw: 'ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ', needName: 'ກະລຸນາໃສ່ຊື່ບ້ານ', needCoord: 'ກະລຸນາໃສ່ພິກັດ (lat/lng) ໃຫ້ຖືກຕ້ອງ', saved: 'ບັນທຶກແລ້ວ ✓ ເວັບໄຊຈະອັບເດດອັດຕະໂນມັດ', saving: 'ກຳລັງບັນທຶກ…', failed: 'ບັນທຶກບໍ່ສຳເລັດ: ', unsaved: 'ມີການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ບັນທຶກ', loaded: 'ໂຫຼດຂໍ້ມູນແລ້ວ: ', modeOnline: 'ໂໝດອອນລາຍ (Google Sheet)', modeFile: 'ໂໝດໄຟລ໌ Excel', noteFile: 'ໂໝດໄຟລ໌: ແກ້ໄຂຂໍ້ມູນ ແລ້ວກົດ "ບັນທຶກ" ເພື່ອດາວໂຫຼດ villages.xlsx ໃໝ່ ຈາກນັ້ນອັບໂຫຼດແທນ data/villages.xlsx ໃນເວັບໄຊ. ຖ້າເປີດຈາກຄອມພິວເຕີໂດຍກົງ ໃຫ້ກົດ "ເປີດໄຟລ໌ Excel" ເພື່ອເລືອກໄຟລ໌.', noteOnline: 'ໂໝດອອນລາຍ: ກົດ "ບັນທຶກ" ເພື່ອສົ່ງການປ່ຽນແປງໄປ Google Sheet ເວັບໄຊຈະອັບເດດເອງ.', manageD: 'ຈັດການເມືອງ', addD: 'ເພີ່ມເມືອງ', distHint: 'ປ່ຽນຊື່ເມືອງຈະອັບເດດທຸກບ້ານໃນເມືອງນັ້ນ. ລຶບໄດ້ສະເພາະເມືອງທີ່ບໍ່ມີບ້ານ.', usedN: 'ບ້ານ', photos: 'ຮູບພາບ', addPhotos: 'ເພີ່ມຮູບ', photoLinkPh: 'ຫຼື ວາງລິ້ງ Google Drive', addLink: 'ເພີ່ມ', uploadingN: 'ກຳລັງອັບໂຫຼດຮູບ… ເຫຼືອ ', photoNeedOnline: 'ການອັບໂຫຼດຮູບຕ້ອງໃຊ້ໂໝດອອນລາຍ — ຫຼື ວາງລິ້ງ Google Drive ແທນ', photoFail: 'ອັບໂຫຼດຮູບບໍ່ສຳເລັດ: ', waitUpload: 'ກະລຸນາລໍຖ້າການອັບໂຫຼດຮູບໃຫ້ແລ້ວກ່ອນ', badLink: 'ລິ້ງບໍ່ຖືກຕ້ອງ', noXlsx: 'ບໍ່ສາມາດໂຫຼດຕົວອ່ານ Excel ໄດ້ (ຕ້ອງການອິນເຕີເນັດ)', feedback: 'ຄຳຕິຊົມ', fbEmpty: 'ຍັງບໍ່ມີຄຳຕິຊົມ', fbNew: 'ໃໝ່', markRead: 'ໝາຍວ່າອ່ານແລ້ວ', fbAnon: '(ບໍ່ມີຊື່)', fbOnline: 'ຄຳຕິຊົມໃຊ້ໄດ້ໃນໂໝດອອນລາຍເທົ່ານັ້ນ', fbDelConfirm: 'ລຶບຄຳຕິຊົມນີ້ແທ້ບໍ?', fbAbout: 'ບ້ານ', siteName: 'ຊື່ລະບົບ', siteNameHint: 'ປ່ຽນຊື່ ແລະ ຄຳອະທິບາຍທີ່ສະແດງຢູ່ຫົວເວັບໄຊ. ຖ້າປ່ອຍວ່າງ ຈະໃຊ້ຊື່ເດີມ.', titleLo: 'ຊື່ລະບົບ (ລາວ)', titleEn: 'ຊື່ລະບົບ (English)', subtitleLo: 'ຄຳອະທິບາຍ (ລາວ)', subtitleEn: 'ຄຳອະທິບາຍ (English)', nameSaved: 'ບັນທຶກແລ້ວ ✓ ເວັບໄຊຈະປ່ຽນພາຍໃນ 1 ນາທີ', empty: 'ຍັງບໍ່ມີຂໍ້ມູນ' },
-    en: { adminTitle: 'Admin — Project Map', viewSite: 'View site', login: 'Admin sign in', signIn: 'Sign in', password: 'Password', search: 'Search…', add: 'Add village', openExcel: 'Open Excel file', exportExcel: 'Download Excel', save: 'Save', village: 'Village', district: 'District', statusL: 'Status', tanks: 'Water tanks', people: 'People served', coords: 'Coordinates', villageLo: 'Village name (Lao)', villageEn: 'Village name (English)', pickDistrict: 'Choose an existing district', districtLo: 'District (Lao)', districtEn: 'District (English)', year: 'Year', households: 'Households', pasteGm: 'Paste coordinates from Google Maps', pasteEx: 'e.g. 21.6833, 102.1000', mapHint: 'Click the map or drag the pin to set the location', cancel: 'Cancel', saveRow: 'OK', completed: 'Completed', ongoing: 'In progress', planned: 'Planned', edit: 'Edit', del: 'Delete', newV: 'Add new village', editV: 'Edit village', confirmDel: 'Delete this village?', badPw: 'Wrong password', needName: 'Please enter a village name', needCoord: 'Please enter valid coordinates (lat/lng)', saved: 'Saved ✓ The website updates automatically', saving: 'Saving…', failed: 'Save failed: ', unsaved: 'You have unsaved changes', loaded: 'Loaded villages: ', modeOnline: 'Online mode (Google Sheet)', modeFile: 'Excel file mode', noteFile: 'File mode: edit the data, press "Save" to download a new villages.xlsx, then upload it to replace data/villages.xlsx on your website. If you opened this page straight from your computer, press "Open Excel file" to choose the file.', noteOnline: 'Online mode: press "Save" to send your changes to the Google Sheet. The website updates by itself.', manageD: 'Manage districts', addD: 'Add district', distHint: 'Renaming a district updates all its villages. Only districts with no villages can be deleted.', usedN: 'villages', photos: 'Photos', addPhotos: 'Add photos', photoLinkPh: 'or paste a Google Drive link', addLink: 'Add', uploadingN: 'Uploading photos… remaining ', photoNeedOnline: 'Photo upload needs online mode — or paste a Google Drive link instead', photoFail: 'Photo upload failed: ', waitUpload: 'Please wait for the photo upload to finish', badLink: 'Invalid link', noXlsx: 'Could not load the Excel reader (internet needed)', feedback: 'Feedback', fbEmpty: 'No feedback yet', fbNew: 'New', markRead: 'Mark as read', fbAnon: '(no name)', fbOnline: 'Feedback is available in online mode only', fbDelConfirm: 'Delete this feedback?', fbAbout: 'Village', siteName: 'Site name', siteNameHint: 'Change the title and subtitle shown at the top of the website. Leave a box empty to use the original text.', titleLo: 'Title (Lao)', titleEn: 'Title (English)', subtitleLo: 'Subtitle (Lao)', subtitleEn: 'Subtitle (English)', nameSaved: 'Saved ✓ The website updates within a minute', empty: 'No villages yet' }
+    lo: { adminTitle: 'ລະບົບຜູ້ດູແລ — ແຜນທີ່ໂຄງການ', viewSite: 'ເບິ່ງເວັບໄຊ', login: 'ເຂົ້າສູ່ລະບົບຜູ້ດູແລ', signIn: 'ເຂົ້າສູ່ລະບົບ', password: 'ລະຫັດຜ່ານ', search: 'ຄົ້ນຫາ…', add: 'ເພີ່ມບ້ານ', openExcel: 'ເປີດໄຟລ໌ Excel', exportExcel: 'ດາວໂຫຼດ Excel', save: 'ບັນທຶກ', village: 'ບ້ານ', district: 'ເມືອງ', statusL: 'ສະຖານະ', tanks: 'ຖັງນ້ຳ', people: 'ຜູ້ໄດ້ຮັບຜົນປະໂຫຍດ', coords: 'ພິກັດ', villageLo: 'ຊື່ບ້ານ (ລາວ)', villageEn: 'ຊື່ບ້ານ (English)', pickDistrict: 'ເລືອກເມືອງທີ່ມີແລ້ວ', districtLo: 'ເມືອງ (ລາວ)', districtEn: 'ເມືອງ (English)', year: 'ປີ', households: 'ຄົວເຮືອນ', pasteGm: 'ວາງພິກັດຈາກ Google Maps', pasteEx: 'ຕົວຢ່າງ: 21.6833, 102.1000', mapHint: 'ກົດໃສ່ແຜນທີ່ ຫຼື ລາກໝຸດ ເພື່ອກຳນົດຕຳແໜ່ງ', cancel: 'ຍົກເລີກ', saveRow: 'ຕົກລົງ', completed: 'ສຳເລັດແລ້ວ', ongoing: 'ກຳລັງກໍ່ສ້າງ', planned: 'ແຜນງານ', edit: 'ແກ້ໄຂ', del: 'ລຶບ', newV: 'ເພີ່ມບ້ານໃໝ່', editV: 'ແກ້ໄຂບ້ານ', confirmDel: 'ລຶບບ້ານນີ້ແທ້ບໍ?', badPw: 'ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ', needName: 'ກະລຸນາໃສ່ຊື່ບ້ານ', needCoord: 'ກະລຸນາໃສ່ພິກັດ (lat/lng) ໃຫ້ຖືກຕ້ອງ', saved: 'ບັນທຶກແລ້ວ ✓ ເວັບໄຊຈະອັບເດດອັດຕະໂນມັດ', saving: 'ກຳລັງບັນທຶກ…', failed: 'ບັນທຶກບໍ່ສຳເລັດ: ', unsaved: 'ມີການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ບັນທຶກ', loaded: 'ໂຫຼດຂໍ້ມູນແລ້ວ: ', modeOnline: 'ໂໝດອອນລາຍ (Google Sheet)', modeFile: 'ໂໝດໄຟລ໌ Excel', noteFile: 'ໂໝດໄຟລ໌: ແກ້ໄຂຂໍ້ມູນ ແລ້ວກົດ "ບັນທຶກ" ເພື່ອດາວໂຫຼດ villages.xlsx ໃໝ່ ຈາກນັ້ນອັບໂຫຼດແທນ data/villages.xlsx ໃນເວັບໄຊ. ຖ້າເປີດຈາກຄອມພິວເຕີໂດຍກົງ ໃຫ້ກົດ "ເປີດໄຟລ໌ Excel" ເພື່ອເລືອກໄຟລ໌.', noteOnline: 'ໂໝດອອນລາຍ: ກົດ "ບັນທຶກ" ເພື່ອສົ່ງການປ່ຽນແປງໄປ Google Sheet ເວັບໄຊຈະອັບເດດເອງ.', manageD: 'ຈັດການເມືອງ', addD: 'ເພີ່ມເມືອງ', distHint: 'ປ່ຽນຊື່ເມືອງຈະອັບເດດທຸກບ້ານໃນເມືອງນັ້ນ. ລຶບໄດ້ສະເພາະເມືອງທີ່ບໍ່ມີບ້ານ.', usedN: 'ບ້ານ', photos: 'ຮູບພາບ', addPhotos: 'ເພີ່ມຮູບ', photoLinkPh: 'ຫຼື ວາງລິ້ງ Google Drive', addLink: 'ເພີ່ມ', uploadingN: 'ກຳລັງອັບໂຫຼດຮູບ… ເຫຼືອ ', photoNeedOnline: 'ການອັບໂຫຼດຮູບຕ້ອງໃຊ້ໂໝດອອນລາຍ — ຫຼື ວາງລິ້ງ Google Drive ແທນ', photoFail: 'ອັບໂຫຼດຮູບບໍ່ສຳເລັດ: ', waitUpload: 'ກະລຸນາລໍຖ້າການອັບໂຫຼດຮູບໃຫ້ແລ້ວກ່ອນ', badLink: 'ລິ້ງບໍ່ຖືກຕ້ອງ', noXlsx: 'ບໍ່ສາມາດໂຫຼດຕົວອ່ານ Excel ໄດ້ (ຕ້ອງການອິນເຕີເນັດ)', feedback: 'ຄຳຕິຊົມ', fbEmpty: 'ຍັງບໍ່ມີຄຳຕິຊົມ', fbNew: 'ໃໝ່', markRead: 'ໝາຍວ່າອ່ານແລ້ວ', fbAnon: '(ບໍ່ມີຊື່)', fbOnline: 'ຄຳຕິຊົມໃຊ້ໄດ້ໃນໂໝດອອນລາຍເທົ່ານັ້ນ', fbDelConfirm: 'ລຶບຄຳຕິຊົມນີ້ແທ້ບໍ?', fbAbout: 'ບ້ານ', siteName: 'ຊື່ລະບົບ', siteNameHint: 'ປ່ຽນຊື່ ແລະ ຄຳອະທິບາຍທີ່ສະແດງຢູ່ຫົວເວັບໄຊ. ຖ້າປ່ອຍວ່າງ ຈະໃຊ້ຊື່ເດີມ.', titleLo: 'ຊື່ລະບົບ (ລາວ)', titleEn: 'ຊື່ລະບົບ (English)', subtitleLo: 'ຄຳອະທິບາຍ (ລາວ)', subtitleEn: 'ຄຳອະທິບາຍ (English)', nameSaved: 'ບັນທຶກແລ້ວ ✓ ເວັບໄຊຈະປ່ຽນພາຍໃນ 1 ນາທີ', pickProvince: 'ເລືອກແຂວງທີ່ມີແລ້ວ', provinceLo: 'ແຂວງ (ລາວ)', provinceEn: 'ແຂວງ (English)', manageP: 'ຈັດການແຂວງ', addP: 'ເພີ່ມແຂວງ', provHint: 'ປ່ຽນຊື່ແຂວງຈະອັບເດດທຸກບ້ານໃນແຂວງນັ້ນ. ລຶບໄດ້ສະເພາະແຂວງທີ່ບໍ່ມີບ້ານ.', allProv: 'ທຸກແຂວງ', empty: 'ຍັງບໍ່ມີຂໍ້ມູນ' },
+    en: { adminTitle: 'Admin — Project Map', viewSite: 'View site', login: 'Admin sign in', signIn: 'Sign in', password: 'Password', search: 'Search…', add: 'Add village', openExcel: 'Open Excel file', exportExcel: 'Download Excel', save: 'Save', village: 'Village', district: 'District', statusL: 'Status', tanks: 'Water tanks', people: 'People served', coords: 'Coordinates', villageLo: 'Village name (Lao)', villageEn: 'Village name (English)', pickDistrict: 'Choose an existing district', districtLo: 'District (Lao)', districtEn: 'District (English)', year: 'Year', households: 'Households', pasteGm: 'Paste coordinates from Google Maps', pasteEx: 'e.g. 21.6833, 102.1000', mapHint: 'Click the map or drag the pin to set the location', cancel: 'Cancel', saveRow: 'OK', completed: 'Completed', ongoing: 'In progress', planned: 'Planned', edit: 'Edit', del: 'Delete', newV: 'Add new village', editV: 'Edit village', confirmDel: 'Delete this village?', badPw: 'Wrong password', needName: 'Please enter a village name', needCoord: 'Please enter valid coordinates (lat/lng)', saved: 'Saved ✓ The website updates automatically', saving: 'Saving…', failed: 'Save failed: ', unsaved: 'You have unsaved changes', loaded: 'Loaded villages: ', modeOnline: 'Online mode (Google Sheet)', modeFile: 'Excel file mode', noteFile: 'File mode: edit the data, press "Save" to download a new villages.xlsx, then upload it to replace data/villages.xlsx on your website. If you opened this page straight from your computer, press "Open Excel file" to choose the file.', noteOnline: 'Online mode: press "Save" to send your changes to the Google Sheet. The website updates by itself.', manageD: 'Manage districts', addD: 'Add district', distHint: 'Renaming a district updates all its villages. Only districts with no villages can be deleted.', usedN: 'villages', photos: 'Photos', addPhotos: 'Add photos', photoLinkPh: 'or paste a Google Drive link', addLink: 'Add', uploadingN: 'Uploading photos… remaining ', photoNeedOnline: 'Photo upload needs online mode — or paste a Google Drive link instead', photoFail: 'Photo upload failed: ', waitUpload: 'Please wait for the photo upload to finish', badLink: 'Invalid link', noXlsx: 'Could not load the Excel reader (internet needed)', feedback: 'Feedback', fbEmpty: 'No feedback yet', fbNew: 'New', markRead: 'Mark as read', fbAnon: '(no name)', fbOnline: 'Feedback is available in online mode only', fbDelConfirm: 'Delete this feedback?', fbAbout: 'Village', siteName: 'Site name', siteNameHint: 'Change the title and subtitle shown at the top of the website. Leave a box empty to use the original text.', titleLo: 'Title (Lao)', titleEn: 'Title (English)', subtitleLo: 'Subtitle (Lao)', subtitleEn: 'Subtitle (English)', nameSaved: 'Saved ✓ The website updates within a minute', pickProvince: 'Choose an existing province', provinceLo: 'Province (Lao)', provinceEn: 'Province (English)', manageP: 'Manage provinces', addP: 'Add province', provHint: 'Renaming a province updates all its villages. Only provinces with no villages can be deleted.', allProv: 'All provinces', empty: 'No villages yet' }
   };
   var curPhotos = [], uploading = 0, localThumbs = {};
+  var DEF_PROV = { lo: 'ຜົ້ງສາລີ', en: 'Phongsaly' }, extraProv = [], distList = [];
   var lang = 'lo', extra = [], rows = [], dirty = false, password = '', online = !!C.adminApiUrl, editIdx = -1, pm = null, pmark = null;
   try { lang = localStorage.getItem('donormap-lang') || 'lo'; } catch (e) {}
   function t(k) { return (T[lang] && T[lang][k]) || k; }
@@ -30,21 +31,38 @@
     var r = {}; Object.keys(r0).forEach(function (k) { r[String(k).trim().toLowerCase()] = r0[k]; });
     var o = {}; COLS.forEach(function (c) { o[c] = r[c] === undefined ? '' : r[c]; });
     o.status = STATUS_MAP[String(o.status).trim().toLowerCase()] || 'planned';
+    if (!String(o.province_lo).trim() && !String(o.province_en).trim()) { o.province_lo = DEF_PROV.lo; o.province_en = DEF_PROV.en; }
     return o;
   }
   function fromSample() {
     var D = window.DONOR_DATA; if (!D) return [];
     return D.villages.map(function (v) {
       var d = D.districts.filter(function (x) { return x.id === v.district; })[0] || {};
-      return { village_lo: v.lo, village_en: v.en, district_lo: d.lo, district_en: d.en, status: v.status, tanks: v.tanks, households: v.households, people: v.people, year: v.year, lat: v.lat, lng: v.lng };
+      return { village_lo: v.lo, village_en: v.en, district_lo: d.lo, district_en: d.en, status: v.status, tanks: v.tanks, households: v.households, people: v.people, year: v.year, lat: v.lat, lng: v.lng, province_lo: DEF_PROV.lo, province_en: DEF_PROV.en };
     });
   }
   function fromWorkbook(buf) {
     var wb = XLSX.read(buf, { type: 'array' });
     var ws = wb.Sheets.Villages || wb.Sheets[wb.SheetNames[0]];
-    var dws = wb.Sheets.Districts;
+    var dws = wb.Sheets.Districts, pws = wb.Sheets.Provinces;
+    extraProv = pws ? XLSX.utils.sheet_to_json(pws, { defval: '' }).map(function (d) { return { lo: String(d.province_lo || ''), en: String(d.province_en || '') }; }) : [];
     extra = dws ? XLSX.utils.sheet_to_json(dws, { defval: '' }).map(function (d) { return { lo: String(d.district_lo || ''), en: String(d.district_en || '') }; }) : [];
     return XLSX.utils.sheet_to_json(ws, { defval: '' }).map(normRow).filter(function (r) { return r.village_lo || r.village_en; });
+  }
+  function provinces() {
+    var seen = {}, out = [];
+    function add(lo, en) { var k = lo + '|' + en; if (!seen[k] && (lo || en)) { seen[k] = 1; out.push({ lo: lo, en: en }); } }
+    rows.forEach(function (r) { add(r.province_lo, r.province_en); });
+    extraProv.forEach(function (d) { add(d.lo, d.en); });
+    return out;
+  }
+  function provOf(r) { return lang === 'lo' ? (r.province_lo || r.province_en) : (r.province_en || r.province_lo); }
+  function districtsFor(pl, pe) {   // districts used in that province + the extra (not yet used) ones
+    var seen = {}, out = [];
+    function add(lo, en) { var k = lo + '|' + en; if (!seen[k] && (lo || en)) { seen[k] = 1; out.push({ lo: lo, en: en }); } }
+    rows.forEach(function (r) { if (!pl && !pe || (r.province_lo === pl && r.province_en === pe)) add(r.district_lo, r.district_en); });
+    extra.forEach(function (d) { add(d.lo, d.en); });
+    return out;
   }
   function districts() {
     var seen = {}, out = [];
@@ -65,12 +83,20 @@
   /* ---------- table ---------- */
   function nameOf(r) { return lang === 'lo' ? (r.village_lo || r.village_en) : (r.village_en || r.village_lo); }
   function distOf(r) { return lang === 'lo' ? (r.district_lo || r.district_en) : (r.district_en || r.district_lo); }
+  function renderProvFilter() {
+    var ps = provinces(), sel = $('#provFilter'), cur = sel.value;
+    sel.hidden = ps.length < 2;
+    sel.innerHTML = '<option value="">' + esc(t('allProv')) + '</option>' + ps.map(function (p) { return '<option value="' + esc(p.lo + '|' + p.en) + '">' + esc(lang === 'lo' ? (p.lo || p.en) : (p.en || p.lo)) + '</option>'; }).join('');
+    sel.value = cur; if (sel.value !== cur) sel.value = '';
+  }
   function render() {
-    var q = $('#search').value.trim().toLowerCase(), html = '';
+    renderProvFilter();
+    var q = $('#search').value.trim().toLowerCase(), html = '', pf = $('#provFilter').value, multi = provinces().length > 1;
     rows.forEach(function (r, i) {
-      var hay = (r.village_lo + ' ' + r.village_en + ' ' + r.district_lo + ' ' + r.district_en).toLowerCase();
+      var hay = (r.village_lo + ' ' + r.village_en + ' ' + r.district_lo + ' ' + r.district_en + ' ' + r.province_lo + ' ' + r.province_en).toLowerCase();
       if (q && hay.indexOf(q) < 0) return;
-      html += '<tr><td class="n">' + (i + 1) + '</td><td><b>' + esc(nameOf(r)) + '</b></td><td>' + esc(distOf(r)) + '</td>' +
+      if (pf && (r.province_lo + '|' + r.province_en) !== pf) return;
+      html += '<tr><td class="n">' + (i + 1) + '</td><td><b>' + esc(nameOf(r)) + '</b></td><td>' + (multi ? '<span class="prv">' + esc(provOf(r)) + '</span> · ' : '') + esc(distOf(r)) + '</td>' +
         '<td><span class="sbadge ' + r.status + '">' + t(r.status) + '</span></td><td>' + esc(r.tanks) + '</td><td>' + esc(r.people) + '</td>' +
         '<td>' + (r.lat !== '' ? Number(r.lat).toFixed(4) + ', ' + Number(r.lng).toFixed(4) : '') + '</td>' +
         '<td class="act"><button class="mini" data-e="' + i + '">' + t('edit') + '</button><button class="mini del" data-d="' + i + '">' + t('del') + '</button></td></tr>';
@@ -81,8 +107,14 @@
   function markDirty() { dirty = true; say(t('unsaved')); render(); }
 
   /* ---------- form ---------- */
+  function renderProvPick() {
+    var ps = provinces();
+    $('#provPick').innerHTML = '<option value="">—</option>' + ps.map(function (d, i) { return '<option value="' + i + '">' + esc(d.lo) + ' / ' + esc(d.en) + '</option>'; }).join('');
+  }
   function renderDistPick() {
-    var ds = districts();
+    renderProvPick();
+    var f = $('#form'), ds = districtsFor((f.province_lo.value || '').trim(), (f.province_en.value || '').trim());
+    distList = ds;
     $('#distPick').innerHTML = '<option value="">—</option>' + ds.map(function (d, i) { return '<option value="' + i + '">' + esc(d.lo) + ' / ' + esc(d.en) + '</option>'; }).join('');
   }
   function setLatLng(lat, lng, move) {
@@ -90,7 +122,8 @@
     if (pm && pmark) { pmark.setLatLng([lat, lng]); if (move) pm.setView([lat, lng], Math.max(pm.getZoom(), 12)); }
   }
   function openForm(i) {
-    editIdx = i; var f = $('#form'), r = i >= 0 ? rows[i] : { status: 'planned', year: new Date().getFullYear() };
+    editIdx = i; var f = $('#form'), pf0 = $('#provFilter').value.split('|'), dp = provinces()[0] || DEF_PROV;
+    var r = i >= 0 ? rows[i] : { status: 'planned', year: new Date().getFullYear(), province_lo: $('#provFilter').value ? pf0[0] : dp.lo, province_en: $('#provFilter').value ? pf0[1] : dp.en };
     $('#dlgTitle').textContent = i >= 0 ? t('editV') : t('newV');
     COLS.forEach(function (c) { if (f.elements[c]) f.elements[c].value = r[c] === undefined ? '' : r[c]; });
     curPhotos = r.photos ? String(r.photos).split(',').map(function (x) { return x.trim(); }).filter(Boolean) : [];
@@ -116,6 +149,7 @@
     var f = $('#form'), o = {}; COLS.forEach(function (c) { var el = f.elements[c]; o[c] = el ? el.value.trim() : ''; });
     if (uploading > 0) { $('#formErr').textContent = t('waitUpload'); return false; }
     o.photos = curPhotos.join(',');
+    if (!o.province_lo && !o.province_en) { var dp0 = provinces()[0] || DEF_PROV; o.province_lo = dp0.lo; o.province_en = dp0.en; }
     if (!o.village_lo && !o.village_en) { $('#formErr').textContent = t('needName'); return false; }
     var lat = parseFloat(o.lat), lng = parseFloat(o.lng);
     if (isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) { $('#formErr').textContent = t('needCoord'); return false; }
@@ -211,18 +245,53 @@
   $('#dlist').addEventListener('input', function (e) { var i = e.target.dataset.i; if (i !== undefined) dwork[+i][e.target.dataset.k] = e.target.value; });
   $('#dlist').addEventListener('click', function (e) { var b = e.target.closest('button[data-x]'); if (b && !b.disabled) { dwork.splice(+b.dataset.x, 1); renderDist(); } });
 
+  /* ---------- manage provinces ---------- */
+  var pwork = [];
+  function pCount(p) { return p.oLo === null ? 0 : rows.filter(function (r) { return r.province_lo === p.oLo && r.province_en === p.oEn; }).length; }
+  function renderProv() {
+    $('#plist').innerHTML = pwork.map(function (d, i) {
+      var n = pCount(d);
+      return '<div class="drow"><input data-i="' + i + '" data-k="lo" value="' + esc(d.lo) + '" placeholder="ລາວ"><input data-i="' + i + '" data-k="en" value="' + esc(d.en) + '" placeholder="English">' +
+        '<span class="cnt">' + n + ' ' + t('usedN') + '</span><button type="button" class="mini del" data-x="' + i + '"' + (n ? ' disabled' : '') + '>' + t('del') + '</button></div>';
+    }).join('');
+  }
+  function openProv() { pwork = provinces().map(function (d) { return { oLo: d.lo, oEn: d.en, lo: d.lo, en: d.en }; }); renderProv(); $('#pdlg').showModal(); }
+  function applyProv() {
+    var changed = false;
+    rows.forEach(function (r) {
+      var d = pwork.filter(function (x) { return x.oLo === r.province_lo && x.oEn === r.province_en; })[0];
+      if (d && (d.lo !== r.province_lo || d.en !== r.province_en)) { r.province_lo = d.lo.trim(); r.province_en = d.en.trim(); changed = true; }
+    });
+    var ne = pwork.filter(function (d) { return d.lo.trim() || d.en.trim(); }).map(function (d) { return { lo: d.lo.trim(), en: d.en.trim() }; });
+    if (JSON.stringify(ne) !== JSON.stringify(extraProv)) changed = true;
+    extraProv = ne;
+    if (changed) markDirty(); else render();
+    renderDistPick(); $('#pdlg').close();
+  }
+  $('#provBtn').onclick = openProv;
+  $('#provBtn2').onclick = openProv;
+  $('#provFilter').onchange = render;
+  $('#pcancel').onclick = function () { $('#pdlg').close(); };
+  $('#pok').onclick = applyProv;
+  $('#padd').onclick = function () { pwork.push({ oLo: null, oEn: null, lo: '', en: '' }); renderProv(); var ins = document.querySelectorAll('#plist input'); if (ins.length) ins[ins.length - 2].focus(); };
+  $('#plist').addEventListener('input', function (e) { var i = e.target.dataset.i; if (i !== undefined) pwork[+i][e.target.dataset.k] = e.target.value; });
+  $('#plist').addEventListener('click', function (e) { var b = e.target.closest('button[data-x]'); if (b && !b.disabled) { pwork.splice(+b.dataset.x, 1); renderProv(); } });
+  $('#provPick').onchange = function () { var d = provinces()[+this.value]; if (d) { var f = $('#form'); f.province_lo.value = d.lo; f.province_en.value = d.en; renderDistPick(); } };
+  ['province_lo', 'province_en'].forEach(function (n) { $('#form').elements[n].addEventListener('change', renderDistPick); });
+
   /* ---------- save / export ---------- */
   function exportExcel() {
     if (typeof XLSX === 'undefined') { say(t('noXlsx'), 'bad'); return false; }
     var ws = XLSX.utils.json_to_sheet(rows, { header: COLS }), wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Villages');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(districts().map(function (d) { return { district_lo: d.lo, district_en: d.en }; }), { header: ['district_lo', 'district_en'] }), 'Districts');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(provinces().map(function (d) { return { province_lo: d.lo, province_en: d.en }; }), { header: ['province_lo', 'province_en'] }), 'Provinces');
     XLSX.writeFile(wb, 'villages.xlsx'); return true;
   }
   function save() {
     if (online) {
       say(t('saving'));
-      api('save', { rows: rows, districts: districts().map(function (d) { return { district_lo: d.lo, district_en: d.en }; }) }).then(function () { dirty = false; say(t('saved'), 'ok'); render(); })
+      api('save', { rows: rows, provinces: provinces().map(function (d) { return { province_lo: d.lo, province_en: d.en }; }), districts: districts().map(function (d) { return { district_lo: d.lo, district_en: d.en }; }) }).then(function () { dirty = false; say(t('saved'), 'ok'); render(); })
         .catch(function (e) { say(t('failed') + e.message, 'bad'); });
     } else if (exportExcel()) { dirty = false; say(t('saved').split('✓')[0] + '✓ villages.xlsx', 'ok'); render(); }
   }
@@ -276,7 +345,7 @@
     $('#login').hidden = true; $('#main').hidden = false;
     if (online) {
       $('#fbBtn').hidden = false; $('#nameBtn').hidden = false; fbLoad().catch(function () {});
-      api('load').then(function (j) { rows = (j.rows || []).map(normRow); extra = (j.districts || []).map(function (d) { return { lo: String(d.district_lo || ''), en: String(d.district_en || '') }; }); say(t('loaded') + rows.length, 'ok'); applyLang(); })
+      api('load').then(function (j) { rows = (j.rows || []).map(normRow); extraProv = (j.provinces || []).map(function (d) { return { lo: String(d.province_lo || ''), en: String(d.province_en || '') }; }); extra = (j.districts || []).map(function (d) { return { lo: String(d.district_lo || ''), en: String(d.district_en || '') }; }); say(t('loaded') + rows.length, 'ok'); applyLang(); })
         .catch(function (e) { say(t('failed') + e.message, 'bad'); });
     } else {
       var done = function (r) { rows = r; say(t('loaded') + rows.length, 'ok'); applyLang(); };
@@ -302,7 +371,7 @@
     if (m) setLatLng(parseFloat(m[1]), parseFloat(m[2]), true);
   };
   ['lat', 'lng'].forEach(function (n) { $('#form')[n].addEventListener('change', function () { var f = $('#form'), a = parseFloat(f.lat.value), b = parseFloat(f.lng.value); if (!isNaN(a) && !isNaN(b) && pm) setLatLng(a, b, true); }); });
-  $('#distPick').onchange = function () { var d = districts()[+this.value]; if (d) { var f = $('#form'); f.district_lo.value = d.lo; f.district_en.value = d.en; } };
+  $('#distPick').onchange = function () { var d = distList[+this.value]; if (d) { var f = $('#form'); f.district_lo.value = d.lo; f.district_en.value = d.en; } };
   $('#saveBtn').onclick = save;
   $('#exportBtn').onclick = exportExcel;
   $('#fileIn').onchange = function () {
