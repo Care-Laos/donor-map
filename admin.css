@@ -79,3 +79,9 @@ dialog#fbdlg{width:min(680px,96vw)}
 .fbempty{color:#5b707a;text-align:center;padding:24px 0}
 
 dialog{margin:auto}
+
+/* site name */
+#snbox{padding:20px;display:flex;flex-direction:column;gap:12px}
+.snf{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:600;color:#5b707a}
+.snf input{font:inherit;font-size:.95rem;font-weight:400;color:#10242b;padding:10px 12px;border:1.5px solid #e3ebee;border-radius:12px;background:#fff}
+.snmsg{min-height:1.2em;font-size:.85rem;font-weight:600}.snmsg.ok{color:#12935f}.snmsg.bad{color:#c0392b}

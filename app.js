@@ -373,8 +373,35 @@
   function loadData() {
     return loadSheet().catch(function (e) { if (C.googleSheetUrl) console.warn('Google Sheet not used (' + e.message + ')'); return loadExcel(); });
   }
+  /* ---------- site name (set by the admin in the "Settings" tab) ---------- */
+  var NAME_DEFAULT = { lo: { title: TXT.lo.title, subtitle: TXT.lo.subtitle }, en: { title: TXT.en.title, subtitle: TXT.en.subtitle } };
+  function applyNames(s) {
+    ['lo', 'en'].forEach(function (l) {
+      TXT[l].title = (s && s['title_' + l]) || NAME_DEFAULT[l].title;
+      TXT[l].subtitle = (s && s['subtitle_' + l]) || NAME_DEFAULT[l].subtitle;
+    });
+  }
+  try { applyNames(JSON.parse(localStorage.getItem('donormap-names') || 'null')); } catch (e) {}
+  function loadNames() {
+    if (!C.googleSheetUrl) return Promise.resolve();
+    var u = sheetCsvUrl(C.googleSheetUrl);
+    if (u.indexOf('sheet=') < 0) return Promise.resolve();
+    return fetch(u.replace(/sheet=[^&]*/, 'sheet=Settings'), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (txt) {
+        var s = {};
+        if (!/^\uFEFF?"?key"?\s*,\s*"?value"?/i.test(txt)) s = null;   // no Settings tab yet
+        else parseCsv(txt).forEach(function (r) { s[String(r.key)] = String(r.value || ''); });
+        var before = JSON.stringify([TXT.lo.title, TXT.lo.subtitle, TXT.en.title, TXT.en.subtitle]);
+        applyNames(s);
+        try { localStorage.setItem('donormap-names', JSON.stringify(s)); } catch (e) {}
+        if (before !== JSON.stringify([TXT.lo.title, TXT.lo.subtitle, TXT.en.title, TXT.en.subtitle])) applyStatic();
+      }).catch(function () {});
+  }
+
   function liveRefresh() {
     if (document.hidden || (!C.googleSheetUrl && !C.excelFile)) return;
+    loadNames();
     loadData().then(function (d) {
       if (JSON.stringify(d.villages) === JSON.stringify(DATA.villages)) return;
       DATA = d;
@@ -422,5 +449,5 @@
   loadSheet().catch(function (e) { if (C.googleSheetUrl) console.warn('Google Sheet not used (' + e.message + ')'); return loadExcel(); })
     .then(function (d) { DATA = d; })
     .catch(function (e) { console.warn('Excel not used (' + e.message + ') - using data/villages.js'); })
-    .then(start);
+    .then(start).then(loadNames);
 })();

@@ -7,7 +7,7 @@
 <title>Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="admin.css?v=4">
+<link rel="stylesheet" href="admin.css?v=5">
 </head>
 <body>
 <header class="bar">
@@ -34,6 +34,7 @@
     <button class="btn primary" id="addBtn">＋ <span data-t="add"></span></button>
     <label class="btn ghostb"><span data-t="openExcel"></span><input id="fileIn" type="file" accept=".xlsx,.xls,.csv" hidden></label>
     <button class="btn ghostb" id="distBtn" data-t="manageD"></button>
+    <button class="btn ghostb" id="nameBtn" hidden data-t="siteName"></button>
     <button class="btn ghostb" id="fbBtn" hidden><span data-t="feedback"></span> <span class="badge" id="fbBadge" hidden></span></button>
     <button class="btn ghostb" id="exportBtn" data-t="exportExcel"></button>
     <button class="btn save" id="saveBtn" data-t="save"></button>
@@ -86,6 +87,22 @@
   </form>
 </dialog>
 
+<dialog id="sndlg">
+  <div id="snbox">
+    <h2 data-t="siteName"></h2>
+    <p class="hint" data-t="siteNameHint"></p>
+    <label class="snf"><span data-t="titleLo"></span><input id="snTitleLo" maxlength="150"></label>
+    <label class="snf"><span data-t="subtitleLo"></span><input id="snSubLo" maxlength="150"></label>
+    <label class="snf"><span data-t="titleEn"></span><input id="snTitleEn" maxlength="150"></label>
+    <label class="snf"><span data-t="subtitleEn"></span><input id="snSubEn" maxlength="150"></label>
+    <div class="snmsg" id="snMsg" role="status"></div>
+    <div class="acts">
+      <button type="button" class="btn ghostb" id="snCancel" data-t="cancel"></button>
+      <button type="button" class="btn primary" id="snSave" data-t="saveRow"></button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="fbdlg">
   <div id="fbbox">
     <h2 data-t="feedback"></h2>
@@ -111,6 +128,6 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="config.js"></script>
 <script src="villages.js"></script>
-<script src="admin.js?v=4"></script>
+<script src="admin.js?v=5"></script>
 </body>
 </html>
