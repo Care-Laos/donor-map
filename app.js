@@ -430,9 +430,71 @@
       }).catch(function () {});
   }
 
+  /* ---------- donor updates (status changes and new villages, written automatically when the admin saves) ---------- */
+  var UPD = [], updOK = false;
+  function seenAt() { try { return Number(localStorage.getItem('donormap-seen')) || 0; } catch (e) { return 0; } }
+  function setSeen(ms) { try { localStorage.setItem('donormap-seen', String(ms)); } catch (e) {} }
+  function utime(u) { return Date.parse(u.time) || 0; }
+  function updText(u) {
+    var nm = lang === 'lo' ? (u.village_lo || u.village_en) : (u.village_en || u.village_lo);
+    if (u.type === 'new') return t('updNew', { v: nm });
+    if (u.type === 'newmany') return t('updNewMany', { n: num(u.count || 0) });
+    var a = TXT[lang][u.from] ? t(u.from) : u.from, b = TXT[lang][u.to] ? t(u.to) : u.to;
+    return t('updStatus', { v: nm, a: a, b: b });
+  }
+  function renderBell() {
+    var btn = $('#updOpen'); if (!btn) return;
+    btn.hidden = !updOK;
+    var n = UPD.filter(function (u) { return utime(u) > seenAt(); }).length, b = $('#updBadge');
+    b.hidden = !n; b.textContent = n > 9 ? '9+' : n;
+  }
+  function fmtDate(ms) { try { return new Date(ms).toLocaleDateString(lang === 'lo' ? 'lo-LA-u-ca-gregory' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } }
+  function renderUpdList(since) {
+    var items = UPD.slice(0, 30);
+    $('#updList').innerHTML = items.length ? items.map(function (u, i) {
+      return '<li data-i="' + i + '"' + (utime(u) > since ? ' class="fresh"' : '') + '><i class="dot ' + (u.type === 'status' ? esc(u.to) : 'new') + '"></i><span class="utxt">' + esc(updText(u)) + '</span><span class="udate">' + esc(fmtDate(utime(u))) + '</span></li>';
+    }).join('') : '<li class="uempty">' + esc(t('updEmpty')) + '</li>';
+  }
+  function loadUpdates() {
+    if (!C.googleSheetUrl) return Promise.resolve();
+    var u = sheetCsvUrl(C.googleSheetUrl);
+    if (u.indexOf('sheet=') < 0) return Promise.resolve();
+    return fetch(u.replace(/sheet=[^&]*/, 'sheet=Updates'), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (txt) {
+        if (!/^\uFEFF?"?id"?\s*,\s*"?time"?/i.test(txt)) { updOK = false; UPD = []; renderBell(); return; }   // no Updates tab yet
+        UPD = parseCsv(txt).filter(function (r) { return r.id; }).sort(function (a, b) { return utime(b) - utime(a); });
+        updOK = true;
+        var first = false; try { first = localStorage.getItem('donormap-seen') === null; } catch (e) {}
+        if (first) setSeen(UPD.length ? utime(UPD[0]) : Date.now());     // a new visitor starts with nothing "unread"
+        renderBell();
+        if ($('#upddlg').open) renderUpdList(seenAt());
+      }).catch(function () {});
+  }
+  (function updUi() {
+    var dlg = $('#upddlg'), btn = $('#updOpen'); if (!dlg || !btn) return;
+    btn.onclick = function () {
+      var since = seenAt(); renderUpdList(since); dlg.showModal();
+      if (UPD.length) { setSeen(utime(UPD[0])); renderBell(); }
+    };
+    $('#updClose').onclick = function () { dlg.close(); };
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    $('#updList').addEventListener('click', function (e) {
+      var li = e.target.closest('li[data-i]'); if (!li) return;
+      var u = UPD.slice(0, 30)[+li.dataset.i]; if (!u || u.type === 'newmany') return;
+      var v = DATA.villages.filter(function (x) { return (u.village_lo && x.lo === u.village_lo) || (u.village_en && x.en === u.village_en); })[0];
+      if (!v) return;
+      dlg.close(); state = { province: 'all', district: 'all', status: 'all', q: '', selected: state.selected }; $('#q').value = '';
+      renderChips(); refresh(true); select(v.id, true);
+    });
+  })();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+
   function liveRefresh() {
     if (document.hidden || (!C.googleSheetUrl && !C.excelFile)) return;
-    loadNames();
+    loadNames(); loadUpdates();
     loadData().then(function (d) {
       if (JSON.stringify(d.villages) === JSON.stringify(DATA.villages)) return;
       DATA = d;
@@ -481,5 +543,5 @@
   loadSheet().catch(function (e) { if (C.googleSheetUrl) console.warn('Google Sheet not used (' + e.message + ')'); return loadExcel(); })
     .then(function (d) { DATA = d; })
     .catch(function (e) { console.warn('Excel not used (' + e.message + ') - using data/villages.js'); })
-    .then(start).then(loadNames);
+    .then(start).then(loadNames).then(loadUpdates);
 })();

@@ -36,6 +36,7 @@
     <select id="provFilter" class="provfilter" hidden></select>
     <button class="btn ghostb" id="provBtn" data-t="manageP"></button>
     <button class="btn ghostb" id="distBtn" data-t="manageD"></button>
+    <button class="btn ghostb" id="updBtn" hidden data-t="updates"></button>
     <button class="btn ghostb" id="nameBtn" hidden data-t="siteName"></button>
     <button class="btn ghostb" id="fbBtn" hidden><span data-t="feedback"></span> <span class="badge" id="fbBadge" hidden></span></button>
     <button class="btn ghostb" id="exportBtn" data-t="exportExcel"></button>
@@ -108,6 +109,15 @@
   </div>
 </dialog>
 
+<dialog id="updlg">
+  <div id="fbbox">
+    <h2 data-t="updates"></h2>
+    <p class="hint" data-t="updHint"></p>
+    <div id="updlist2"></div>
+    <div class="acts"><button type="button" class="btn ghostb" id="updClose2" data-t="cancel"></button></div>
+  </div>
+</dialog>
+
 <dialog id="fbdlg">
   <div id="fbbox">
     <h2 data-t="feedback"></h2>
@@ -146,6 +156,6 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="config.js"></script>
 <script src="villages.js"></script>
-<script src="admin.js?v=6"></script>
+<script src="admin.js?v=7"></script>
 </body>
 </html>

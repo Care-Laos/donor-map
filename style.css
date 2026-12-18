@@ -167,3 +167,19 @@ dialog.fbdlg::backdrop{background:rgba(10,30,36,.5)}
 @media (max-width:820px){.fbtn span{display:none}.fbtn{padding:9px}}
 
 dialog.fbdlg{margin:auto}
+
+/* donor updates */
+.fbtn.bell{position:relative}
+.bbadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#e5484d;color:#fff;font-size:.68rem;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px #0d6676}
+.bbadge[hidden]{display:none}
+.updbox{padding:20px;display:flex;flex-direction:column;gap:12px}
+.updbox h2{font-size:1.1rem;font-weight:700}
+.updlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow:auto}
+.updlist li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+.updlist li.fresh{border-color:var(--brand-2);background:#f1fafb}
+.updlist li .dot{margin-top:6px}
+.updlist .utxt{font-size:.92rem;font-weight:600;line-height:1.4;word-break:break-word}
+.updlist .udate{grid-column:2;font-size:.76rem;color:var(--muted)}
+.updlist .uempty{display:block;text-align:center;color:var(--muted);cursor:default;border:0;padding:22px 0}
+.dot.new{background:var(--brand-2)}
+@media (max-width:820px){.fbtn.bell span{display:none}}

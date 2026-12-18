@@ -46,6 +46,12 @@ window.I18N = {
     fbLimit: "ສົ່ງຫຼາຍເກີນໄປ ກະລຸນາລອງໃໝ່ພາຍຫຼັງ",
     province: "ແຂວງ",
     provinces: "ແຂວງ",
+    updBtn: "ອັບເດດ",
+    updTitle: "ຂ່າວອັບເດດຫຼ້າສຸດ",
+    updEmpty: "ຍັງບໍ່ມີການອັບເດດ",
+    updNew: "ເພີ່ມບ້ານໃໝ່: {v}",
+    updNewMany: "ເພີ່ມບ້ານໃໝ່ {n} ບ້ານ",
+    updStatus: "{v}: {a} → {b}",
     villagePrefix: ""
   },
   en: {
@@ -95,6 +101,12 @@ window.I18N = {
     fbLimit: "Too many messages — please try again later",
     province: "Province",
     provinces: "Provinces",
+    updBtn: "Updates",
+    updTitle: "Latest updates",
+    updEmpty: "No updates yet",
+    updNew: "New village added: {v}",
+    updNewMany: "{n} new villages added",
+    updStatus: "{v}: {a} → {b}",
     villagePrefix: ""
   }
 };
