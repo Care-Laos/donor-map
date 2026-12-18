@@ -162,8 +162,9 @@
   function renderStats() {
     var vs = DATA.villages;
     var sum = function (k) { return vs.reduce(function (a, v) { return a + (v[k] || 0); }, 0); };
-    var items = [[vs.length, 'villages'], [sum('tanks'), 'tanks'], [sum('people'), 'people'], [DATA.districts.length, 'districts']];
+    var items = [];
     if (multiProv()) items.push([DATA.provinces.length, 'provinces']);
+    items.push([DATA.districts.length, 'districts'], [vs.length, 'villages'], [sum('tanks'), 'tanks'], [sum('people'), 'people']);
     $('#stats').style.gridTemplateColumns = 'repeat(' + items.length + ',1fr)';
     $('#stats').innerHTML = items.map(function (i) { return '<div class="stat"><b>' + num(i[0]) + '</b><span>' + t(i[1]) + '</span></div>'; }).join('');
   }
