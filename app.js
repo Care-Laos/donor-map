@@ -63,7 +63,7 @@
 
   /* ---------- Leaflet (free fallback) ---------- */
   function leafletApi(el) {
-    var map = L.map(el, { zoomControl: false, attributionControl: true }).setView(C.center, C.zoom);
+    var map = L.map(el, { zoomControl: false, attributionControl: true, zoomSnap: 0.25 }).setView(C.center, C.zoom);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     var street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
     var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagery &copy; Esri' });
@@ -91,7 +91,7 @@
         if (!list.length) return;
         map.fitBounds(L.latLngBounds(list.map(function (v) { return [v.lat, v.lng]; })), { padding: [60, 60], maxZoom: 13 });
       },
-      laos: function () { map.flyToBounds([[13.9, 100.0], [22.6, 107.8]], { padding: [10, 10], duration: .8 }); },
+      laos: function () { map.flyToBounds([[13.85, 99.95], [22.55, 107.75]], { padding: [6, 6], maxZoom: 9, duration: .8 }); },
       outlines: function (gj) {
         if (outLayer) map.removeLayer(outLayer);
         outLayer = L.geoJSON(gj, {
