@@ -183,3 +183,9 @@ dialog.fbdlg{margin:auto}
 .updlist .uempty{display:block;text-align:center;color:var(--muted);cursor:default;border:0;padding:22px 0}
 .dot.new{background:var(--brand-2)}
 @media (max-width:820px){.fbtn.bell span{display:none}}
+
+.placehint{display:block;width:100%;margin-top:8px;text-align:left;padding:9px 12px;border-radius:12px;border:1.5px dashed var(--brand-2);background:var(--brand-soft);color:var(--brand);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.placehint[hidden]{display:none}
+.placehint:disabled{opacity:.7;cursor:default}
+.placepin{background:#e24b4a;border:2px solid #fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.provlabel{background:rgba(255,255,255,.85);border:0;box-shadow:none;font-size:.72rem;font-weight:600;color:#245;padding:1px 6px}

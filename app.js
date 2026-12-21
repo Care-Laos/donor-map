@@ -67,7 +67,7 @@
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     var street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
     var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagery &copy; Esri' });
-    var group = L.layerGroup().addTo(map), markers = {}, selId = null, onPick = null;
+    var group = L.layerGroup().addTo(map), markers = {}, selId = null, onPick = null, outLayer = null, placeMk = null;
     function icon(v, sel) {
       return L.divIcon({ className: sel ? 'sel' : '', html: pinSvg(COLORS[v.status]), iconSize: [32, 42], iconAnchor: [16, 40] });
     }
@@ -90,6 +90,26 @@
       fit: function (list) {
         if (!list.length) return;
         map.fitBounds(L.latLngBounds(list.map(function (v) { return [v.lat, v.lng]; })), { padding: [60, 60], maxZoom: 13 });
+      },
+      laos: function () { map.flyToBounds([[13.9, 100.0], [22.6, 107.8]], { padding: [10, 10], duration: .8 }); },
+      outlines: function (gj) {
+        if (outLayer) map.removeLayer(outLayer);
+        outLayer = L.geoJSON(gj, {
+          style: { color: '#0f7d8f', weight: 1.5, fillColor: '#0f7d8f', fillOpacity: 0.04, dashArray: '4 3' },
+          interactive: true,
+          onEachFeature: function (f, l) {
+            var n = f.properties && (f.properties.shapeName || f.properties.name || f.properties.NAME_1);
+            if (n) l.bindTooltip(String(n), { sticky: true, className: 'provlabel' });
+          }
+        }).addTo(map);
+        outLayer.bringToBack();
+      },
+      place: function (lat, lng, bbox, label) {
+        if (placeMk) map.removeLayer(placeMk);
+        placeMk = L.marker([lat, lng], { icon: L.divIcon({ className: '', html: '<div class="placepin" style="width:16px;height:16px"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }) }).addTo(map);
+        placeMk.bindPopup(label.replace(/[<>&]/g, '')).openPopup();
+        if (bbox) map.flyToBounds([[bbox[0], bbox[2]], [bbox[1], bbox[3]]], { maxZoom: 14, padding: [20, 20], duration: .8 });
+        else map.flyTo([lat, lng], 13, { duration: .8 });
       },
       satellite: function (on) { if (on) { map.removeLayer(street); sat.addTo(map); } else { map.removeLayer(sat); street.addTo(map); } },
       resize: function () { map.invalidateSize(); }
@@ -297,7 +317,10 @@
         applyStatic(); renderStats(); renderChips(); renderList(); renderDetail();
       };
     });
-    $('#q').addEventListener('input', function (e) { state.q = e.target.value; refresh(true); });
+    $('#q').addEventListener('input', function (e) { state.q = e.target.value; placeHint(); refresh(true); });
+    $('#q').addEventListener('keydown', function (e) { if (e.key === 'Enter') placeSearch(); });
+    $('#placeBtn').onclick = placeSearch;
+    $('#laosBtn').onclick = function () { mapApi && mapApi.laos && mapApi.laos(); };
     $('#provinceChips').addEventListener('click', function (e) {
       var b = e.target.closest('.chip'); if (!b) return; state.province = b.dataset.p;
       var d = dist(state.district); if (state.district !== 'all' && (!d || (state.province !== 'all' && d.province !== state.province))) state.district = 'all';
@@ -305,7 +328,7 @@
     });
     $('#districtChips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; state.district = b.dataset.d; renderChips(); refresh(true); });
     $('#statusChips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; state.status = b.dataset.s; renderChips(); refresh(true); });
-    $('#resetBtn').onclick = function () { state = { province: 'all', district: 'all', status: 'all', q: '', selected: state.selected }; $('#q').value = ''; renderChips(); refresh(true); };
+    $('#resetBtn').onclick = function () { state = { province: 'all', district: 'all', status: 'all', q: '', selected: state.selected }; $('#q').value = ''; placeHint(); renderChips(); refresh(true); };
     $('#list').addEventListener('click', function (e) { var li = e.target.closest('.item'); if (li) select(Number(li.dataset.id), true); });
     $('#list').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var li = e.target.closest('.item'); if (li) select(Number(li.dataset.id), true); } });
     $('#fitBtn').onclick = function () { mapApi && mapApi.fit(filtered()); };
@@ -393,7 +416,37 @@
     if (typeof L === 'undefined') { el.innerHTML = '<div class="empty" style="padding-top:40vh">' + t('mapFail') + '</div>'; return; }
     mapApi = leafletApi(el);
   }
-  function ready() { refresh(true); }
+  function placeHint() {
+    var q = ($('#q').value || '').trim(), b = $('#placeBtn');
+    b.hidden = q.length < 2 || !(mapApi && mapApi.place);
+    if (!b.hidden) { b.disabled = false; b.textContent = t('placeSearch', { q: q }); }
+  }
+  function placeSearch() {
+    var q = ($('#q').value || '').trim(), b = $('#placeBtn');
+    if (q.length < 2 || !(mapApi && mapApi.place)) return;
+    b.hidden = false; b.disabled = true; b.textContent = t('placeBusy');
+    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=la&accept-language=' + (lang === 'lo' ? 'lo,en' : 'en,lo') + '&q=' + encodeURIComponent(q))
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (a) {
+        if (!a.length) { b.textContent = t('placeNone'); b.disabled = false; setTimeout(placeHint, 2500); return; }
+        var r = a[0], bb = r.boundingbox ? r.boundingbox.map(Number) : null;
+        var mt = document.querySelector('.tabbar [data-tab="map"]:not(.on)'); if (mt && getComputedStyle(mt).display !== 'none') mt.click();
+        mapApi.place(Number(r.lat), Number(r.lon), bb, String(r.display_name || q));
+        placeHint();
+      })
+      .catch(function () { b.textContent = t('placeFail'); b.disabled = false; setTimeout(placeHint, 2500); });
+  }
+  var PROV_URLS = ['https://raw.githubusercontent.com/wmgeolab/geoBoundaries/main/releaseData/gbOpen/LAO/ADM1/geoBoundaries-LAO-ADM1_simplified.geojson'];
+  function loadOutlines() {
+    var urls = (C.provinceGeoJson ? [C.provinceGeoJson] : []).concat(['province-outlines.geojson']).concat(PROV_URLS), i = 0;
+    (function next() {
+      if (i >= urls.length || !(mapApi && mapApi.outlines)) return;
+      fetch(urls[i++]).then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function (gj) { if (!gj || !gj.features) throw new Error(); mapApi.outlines(gj); })
+        .catch(next);
+    })();
+  }
+  function ready() { refresh(true); loadOutlines(); }
 
   function start() {
     applyStatic(); renderStats(); renderChips(); bind();
