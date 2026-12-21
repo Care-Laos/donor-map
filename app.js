@@ -67,7 +67,8 @@
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     var street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
     var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagery &copy; Esri' });
-    var group = L.layerGroup().addTo(map), markers = {}, selId = null, onPick = null, outLayer = null, placeMk = null;
+    var satLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '' });
+    var group = L.layerGroup().addTo(map), markers = {}, selId = null, onPick = null, outLayer = null, placeMk = null, borderLayer = null;
     function icon(v, sel) {
       return L.divIcon({ className: sel ? 'sel' : '', html: pinSvg(COLORS[v.status]), iconSize: [32, 42], iconAnchor: [16, 40] });
     }
@@ -111,7 +112,15 @@
         if (bbox) map.flyToBounds([[bbox[0], bbox[2]], [bbox[1], bbox[3]]], { maxZoom: 14, padding: [20, 20], duration: .8 });
         else map.flyTo([lat, lng], 13, { duration: .8 });
       },
-      satellite: function (on) { if (on) { map.removeLayer(street); sat.addTo(map); } else { map.removeLayer(sat); street.addTo(map); } },
+      satellite: function (on) { if (on) { map.removeLayer(street); sat.addTo(map); satLabels.addTo(map); } else { map.removeLayer(sat); map.removeLayer(satLabels); street.addTo(map); } },
+      border: function (gj) {
+        if (borderLayer) map.removeLayer(borderLayer);
+        var st = function (o) { return Object.assign({ fill: false, interactive: false }, o); };
+        borderLayer = L.layerGroup([
+          L.geoJSON(gj, { style: st({ color: '#ffffff', weight: 4, opacity: 0.95 }) }),
+          L.geoJSON(gj, { style: st({ color: '#d93025', weight: 2, dashArray: '4 3' }) })
+        ]).addTo(map);
+      },
       resize: function () { map.invalidateSize(); }
     };
   }
@@ -446,7 +455,14 @@
         .catch(next);
     })();
   }
-  function ready() { refresh(true); loadOutlines(); }
+  function loadBorder() {
+    if (!(mapApi && mapApi.border)) return;
+    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&country=Laos&polygon_geojson=1&polygon_threshold=0.01')
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (a) { var g = a && a[0] && a[0].geojson; if (g && (g.type === 'Polygon' || g.type === 'MultiPolygon')) mapApi.border(g); })
+      .catch(function () {});
+  }
+  function ready() { refresh(true); loadOutlines(); loadBorder(); }
 
   function start() {
     applyStatic(); renderStats(); renderChips(); bind();
