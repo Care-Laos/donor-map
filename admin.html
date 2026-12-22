@@ -7,7 +7,7 @@
 <title>Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="admin.css?v=9">
+<link rel="stylesheet" href="admin.css?v=10">
 </head>
 <body>
 <header class="bar">
@@ -38,6 +38,7 @@
     <button class="btn ghostb" id="distBtn" data-t="manageD"></button>
     <button class="btn ghostb" id="updBtn" hidden data-t="updates"></button>
     <button class="btn ghostb" id="nameBtn" hidden data-t="siteName"></button>
+    <button class="btn ghostb" id="pipeSwBtn" hidden data-t="pipeSwBtn"></button>
     <button class="btn ghostb" id="fbBtn" hidden><span data-t="feedback"></span> <span class="badge" id="fbBadge" hidden></span></button>
     <button class="btn ghostb" id="exportBtn" data-t="exportExcel"></button>
     <button class="btn save" id="saveBtn" data-t="save"></button>
@@ -132,6 +133,19 @@
   </div>
 </dialog>
 
+<dialog id="pswdlg">
+  <div id="snbox">
+    <h2 data-t="pipeSwTitle"></h2>
+    <p class="hint" data-t="pipeSwHint"></p>
+    <label class="swrow"><input type="checkbox" id="pswOn"><span class="swtrack"></span><b id="pswLbl"></b></label>
+    <div class="snmsg" id="pswMsg" role="status"></div>
+    <div class="acts">
+      <button type="button" class="btn ghostb" id="pswCancel" data-t="cancel"></button>
+      <button type="button" class="btn primary" id="pswSave" data-t="saveRow"></button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="updlg">
   <div id="fbbox">
     <h2 data-t="updates"></h2>
@@ -179,6 +193,6 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="config.js"></script>
 <script src="villages.js"></script>
-<script src="admin.js?v=9"></script>
+<script src="admin.js?v=10"></script>
 </body>
 </html>

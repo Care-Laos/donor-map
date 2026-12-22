@@ -38,7 +38,8 @@
   function multiProv() { return DATA.provinces.length > 1; }
   function dname(id) { var d = dist(id); return d ? (lang === 'lo' ? d.lo : d.en) : ''; }
   function num(n) { return Number(n).toLocaleString(lang === 'lo' ? 'lo-LA' : 'en-US'); }
-  var PIPES_ON = C.showPipes !== false, PIPE_DEF = '#d93025';
+  var PIPES_CFG = C.showPipes !== false, PIPES_ON = PIPES_CFG, PIPE_DEF = '#d93025';
+  try { if (localStorage.getItem('donormap-pipes') === '0') PIPES_ON = false; } catch (e) {}
   function hav(a, b) {
     var R = 6371, rad = Math.PI / 180, dLa = (b[0] - a[0]) * rad, dLo = (b[1] - a[1]) * rad;
     var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
@@ -586,6 +587,9 @@
         else parseCsv(txt).forEach(function (r) { s[String(r.key)] = String(r.value || ''); });
         var before = JSON.stringify([TXT.lo.title, TXT.lo.subtitle, TXT.en.title, TXT.en.subtitle]);
         applyNames(s);
+        var pon = PIPES_CFG && !(s && String(s.show_pipes) === '0');
+        try { localStorage.setItem('donormap-pipes', pon ? '1' : '0'); } catch (e) {}
+        if (pon !== PIPES_ON) { PIPES_ON = pon; try { refresh(); if (state.selected) renderDetail(); } catch (e) {} }
         try { localStorage.setItem('donormap-names', JSON.stringify(s)); } catch (e) {}
         if (before !== JSON.stringify([TXT.lo.title, TXT.lo.subtitle, TXT.en.title, TXT.en.subtitle])) applyStatic();
       }).catch(function () {});
