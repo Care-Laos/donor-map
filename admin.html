@@ -7,7 +7,7 @@
 <title>Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="admin.css?v=6">
+<link rel="stylesheet" href="admin.css?v=7">
 </head>
 <body>
 <header class="bar">
@@ -85,12 +85,35 @@
       </div>
       <p class="hint" id="photoMsg"></p>
     </div>
+    <div class="photos" id="pipeBox">
+      <span class="lbl" data-t="pipeTitle"></span>
+      <div class="pickrow"><span class="hint" id="pipeSum" style="flex:1;align-self:center"></span><button type="button" class="btn ghostb" id="pipeEdit" data-t="pipeEdit"></button></div>
+    </div>
     <p class="err" id="formErr"></p>
     <div class="acts">
       <button type="button" class="btn ghostb" id="cancel" data-t="cancel"></button>
       <button class="btn primary" id="ok" data-t="saveRow"></button>
     </div>
   </form>
+</dialog>
+
+<dialog id="pipedlg">
+  <div id="pipeform">
+    <h2 data-t="pipeTitle"></h2>
+    <div id="pipeList" class="pipelist"></div>
+    <div class="pickrow wrap">
+      <button type="button" class="btn ghostb" id="pipeAdd" data-t="pipeAdd"></button>
+      <button type="button" class="btn ghostb" id="pipeUndo" data-t="pipeUndo"></button>
+      <button type="button" class="btn ghostb" id="pipeClear" data-t="pipeClear"></button>
+      <button type="button" class="btn ghostb" id="pipeSat" data-t="satellite" aria-pressed="false"></button>
+    </div>
+    <div id="pipemap"></div>
+    <p class="hint" data-t="pipeHint"></p>
+    <div class="acts">
+      <button type="button" class="btn ghostb" id="pipeCancel" data-t="cancel"></button>
+      <button type="button" class="btn primary" id="pipeOk" data-t="saveRow"></button>
+    </div>
+  </div>
 </dialog>
 
 <dialog id="sndlg">
@@ -156,6 +179,6 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="config.js"></script>
 <script src="villages.js"></script>
-<script src="admin.js?v=7"></script>
+<script src="admin.js?v=8"></script>
 </body>
 </html>

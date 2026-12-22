@@ -189,3 +189,12 @@ dialog.fbdlg{margin:auto}
 .placehint:disabled{opacity:.7;cursor:default}
 .placepin{background:#e24b4a;border:2px solid #fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .provlabel{background:rgba(255,255,255,.85);border:0;box-shadow:none;font-size:.72rem;font-weight:600;color:#245;padding:1px 6px}
+
+.pipeinfo{padding:10px 16px;border-bottom:1px solid var(--line)}
+.pipeinfo .pt{font-size:.7rem;color:var(--muted);margin-bottom:6px}
+.pipeinfo .pr{display:flex;align-items:center;gap:8px;font-size:.86rem;padding:2px 0}
+.pipeinfo .pr i{width:22px;height:0;border-top:4px solid;border-radius:2px;flex:none}
+.pipeinfo .pr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pipeinfo .pr b{white-space:nowrap}
+.pipeinfo .ptot{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.pipeinfo button{margin-top:8px;width:100%;padding:9px;border-radius:10px;border:1.5px solid var(--brand-2);color:var(--brand);font-weight:600;font-size:.84rem;background:#fff;cursor:pointer}

@@ -38,6 +38,23 @@
   function multiProv() { return DATA.provinces.length > 1; }
   function dname(id) { var d = dist(id); return d ? (lang === 'lo' ? d.lo : d.en) : ''; }
   function num(n) { return Number(n).toLocaleString(lang === 'lo' ? 'lo-LA' : 'en-US'); }
+  var PIPES_ON = C.showPipes !== false, PIPE_DEF = '#d93025';
+  function hav(a, b) {
+    var R = 6371, rad = Math.PI / 180, dLa = (b[0] - a[0]) * rad, dLo = (b[1] - a[1]) * rad;
+    var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+  function pipeKm(pts) { var k = 0; for (var i = 1; i < pts.length; i++) k += hav(pts[i - 1], pts[i]); return k; }
+  function parsePipes(str) {
+    if (!str) return [];
+    try {
+      var a = JSON.parse(String(str)); if (!Array.isArray(a)) return [];
+      return a.map(function (x) {
+        var pts = (x && x.p || []).filter(function (q) { return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]); }).map(function (q) { return [+q[0], +q[1]]; });
+        return { n: String(x && x.n || '').slice(0, 60), c: /^#[0-9a-f]{6}$/i.test(x && x.c || '') ? x.c : PIPE_DEF, p: pts, km: pipeKm(pts) };
+      }).filter(function (x) { return x.p.length >= 2; });
+    } catch (e) { return []; }
+  }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- filtering ---------- */
@@ -68,7 +85,7 @@
     var street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
     var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagery &copy; Esri' });
     var satLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '' });
-    var group = L.layerGroup().addTo(map), markers = {}, selId = null, onPick = null, outLayer = null, placeMk = null, borderLayer = null;
+    var group = L.layerGroup().addTo(map), markers = {}, selId = null, onPick = null, outLayer = null, placeMk = null, borderLayer = null, pipeLayer = null;
     function icon(v, sel) {
       return L.divIcon({ className: sel ? 'sel' : '', html: pinSvg(COLORS[v.status]), iconSize: [32, 42], iconAnchor: [16, 40] });
     }
@@ -91,6 +108,19 @@
       fit: function (list) {
         if (!list.length) return;
         map.fitBounds(L.latLngBounds(list.map(function (v) { return [v.lat, v.lng]; })), { padding: [60, 60], maxZoom: 13 });
+      },
+      pipes: function (list, fit) {
+        if (pipeLayer) { map.removeLayer(pipeLayer); pipeLayer = null; }
+        if (!list || !list.length) return;
+        var gs = [];
+        list.forEach(function (p) {
+          gs.push(L.polyline(p.p, { color: '#ffffff', weight: 8, opacity: 0.9, lineCap: 'round', lineJoin: 'round', interactive: false }));
+          var ln = L.polyline(p.p, { color: p.c, weight: 4.5, opacity: 1, lineCap: 'round', lineJoin: 'round' });
+          ln.bindTooltip((p.n ? esc(p.n) + ' · ' : '') + p.km.toFixed(2) + ' km', { sticky: true });
+          gs.push(ln);
+        });
+        pipeLayer = L.layerGroup(gs).addTo(map);
+        if (fit) { var b = L.latLngBounds([]); list.forEach(function (p) { p.p.forEach(function (q) { b.extend(q); }); }); map.flyToBounds(b, { padding: [60, 60], maxZoom: 18, duration: .7 }); }
       },
       laos: function () { map.flyToBounds([[13.85, 99.95], [22.55, 107.75]], { padding: [6, 6], maxZoom: 9, duration: .8 }); },
       outlines: function (gj) {
@@ -270,6 +300,18 @@
   function gmapsUrl(v) { return 'https://www.google.com/maps/search/?api=1&query=' + v.lat + ',' + v.lng; }
   function dirUrl(v) { return 'https://www.google.com/maps/dir/?api=1&destination=' + v.lat + ',' + v.lng; }
 
+  function pipeHtml(v) {
+    if (!PIPES_ON || !v.pipes || !v.pipes.length) return '';
+    var tot = v.pipes.reduce(function (a, p) { return a + p.km; }, 0), fmt = function (k) { return k.toFixed(2) + ' ' + t('km'); };
+    return '<div class="pipeinfo"><div class="pt">' + t('pipeTitle') + '</div>' +
+      v.pipes.map(function (p) { return '<div class="pr"><i style="border-color:' + p.c + '"></i><span>' + esc(p.n || t('pipeTitle')) + '</span><b>' + fmt(p.km) + '</b></div>'; }).join('') +
+      (v.pipes.length > 1 ? '<div class="pr ptot"><span>' + t('pipeTotal') + '</span><b>' + fmt(tot) + '</b></div>' : '') +
+      '<button type="button" id="pipeBtn">' + t('pipeShow') + '</button></div>';
+  }
+  function drawPipes(v, fit) {
+    if (!mapApi || !mapApi.pipes) return;
+    mapApi.pipes(PIPES_ON && v ? v.pipes : [], !!fit);
+  }
   function renderDetail() {
     var el = $('#detail');
     var v = DATA.villages.filter(function (x) { return x.id === state.selected; })[0];
@@ -285,10 +327,12 @@
       '<div class="fact"><span>' + t('households') + '</span><b>' + num(v.households) + '</b></div>' +
       '<div class="fact"><span>' + t('people') + '</span><b>' + num(v.people) + '</b></div>' +
       '<div class="fact"><span>' + t('year') + '</span><b>' + v.year + '</b></div></div>' +
+      pipeHtml(v) +
       '<div class="acts"><a class="btn primary" target="_blank" rel="noopener" href="' + gmapsUrl(v) + '">' + t('openGmaps') + '</a>' +
       '<a class="btn ghost" target="_blank" rel="noopener" href="' + dirUrl(v) + '">' + t('directions') + '</a></div>' +
       '<div class="coords"><span>' + v.lat.toFixed(5) + ', ' + v.lng.toFixed(5) + '</span><button type="button" id="copyBtn">' + t('copyCoords') + '</button></div>';
     $('#closeDetail').onclick = function () { select(null); };
+    if ($('#pipeBtn')) $('#pipeBtn').onclick = function () { drawPipes(v, true); };
     el.querySelectorAll('.gallery img').forEach(function (im) { im.onclick = function () { lightbox(v.photos, +im.dataset.p); }; });
     $('#copyBtn').onclick = function () {
       var txt = v.lat + ', ' + v.lng, b = this;
@@ -299,13 +343,13 @@
 
   function refresh(fit) {
     var list = renderList();
-    if (mapApi) { mapApi.show(list, pick); if (state.selected) mapApi.select(DATA.villages.filter(function (v) { return v.id === state.selected; })[0]); if (fit) mapApi.fit(list); }
+    if (mapApi) { mapApi.show(list, pick); if (state.selected) { var sv = DATA.villages.filter(function (v) { return v.id === state.selected; })[0]; mapApi.select(sv); drawPipes(sv, false); } if (fit) mapApi.fit(list); }
   }
 
   function select(id, fromList) {
     state.selected = id;
     var v = DATA.villages.filter(function (x) { return x.id === id; })[0] || null;
-    if (mapApi) { mapApi.select(v); if (v) mapApi.focus(v); }
+    if (mapApi) { mapApi.select(v); if (v) mapApi.focus(v); drawPipes(v, false); }
     renderList(); renderDetail();
     if (v && fromList && window.matchMedia('(max-width:820px)').matches) setTab('map');
   }
@@ -377,7 +421,8 @@
         status: STATUS_MAP[String(r.status || '').trim().toLowerCase()] || 'planned',
         tanks: Number(r.tanks) || 0, households: Number(r.households) || 0, people: Number(r.people) || 0,
         year: r.year || '', lat: lat, lng: lng,
-        photos: String(r.photos || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean)
+        photos: String(r.photos || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean),
+        pipes: parsePipes(r.pipes)
       });
     });
     if (skipped) console.warn(skipped + ' Excel row(s) skipped: missing lat/lng.');

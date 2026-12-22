@@ -1,13 +1,32 @@
 (function () {
   'use strict';
   var C = window.DONOR_CONFIG, $ = function (s) { return document.querySelector(s); };
-  var COLS = ['village_lo', 'village_en', 'district_lo', 'district_en', 'status', 'tanks', 'households', 'people', 'year', 'lat', 'lng', 'photos', 'province_lo', 'province_en'];
+  var COLS = ['village_lo', 'village_en', 'district_lo', 'district_en', 'status', 'tanks', 'households', 'people', 'year', 'lat', 'lng', 'photos', 'province_lo', 'province_en', 'pipes'];
   var STATUS_MAP = { completed: 'completed', complete: 'completed', 'ສຳເລັດແລ້ວ': 'completed', ongoing: 'ongoing', 'in progress': 'ongoing', 'ກຳລັງກໍ່ສ້າງ': 'ongoing', planned: 'planned', 'ແຜນງານ': 'planned' };
   var T = {
-    lo: { adminTitle: 'ລະບົບຜູ້ດູແລ — ແຜນທີ່ໂຄງການ', viewSite: 'ເບິ່ງເວັບໄຊ', login: 'ເຂົ້າສູ່ລະບົບຜູ້ດູແລ', signIn: 'ເຂົ້າສູ່ລະບົບ', password: 'ລະຫັດຜ່ານ', search: 'ຄົ້ນຫາ…', add: 'ເພີ່ມບ້ານ', openExcel: 'ເປີດໄຟລ໌ Excel', exportExcel: 'ດາວໂຫຼດ Excel', save: 'ບັນທຶກ', village: 'ບ້ານ', district: 'ເມືອງ', statusL: 'ສະຖານະ', tanks: 'ຖັງນ້ຳ', people: 'ຜູ້ໄດ້ຮັບຜົນປະໂຫຍດ', coords: 'ພິກັດ', villageLo: 'ຊື່ບ້ານ (ລາວ)', villageEn: 'ຊື່ບ້ານ (English)', pickDistrict: 'ເລືອກເມືອງທີ່ມີແລ້ວ', districtLo: 'ເມືອງ (ລາວ)', districtEn: 'ເມືອງ (English)', year: 'ປີ', households: 'ຄົວເຮືອນ', pasteGm: 'ວາງພິກັດຈາກ Google Maps', pasteEx: 'ຕົວຢ່າງ: 21.6833, 102.1000', mapHint: 'ກົດໃສ່ແຜນທີ່ ຫຼື ລາກໝຸດ ເພື່ອກຳນົດຕຳແໜ່ງ', cancel: 'ຍົກເລີກ', saveRow: 'ຕົກລົງ', completed: 'ສຳເລັດແລ້ວ', ongoing: 'ກຳລັງກໍ່ສ້າງ', planned: 'ແຜນງານ', edit: 'ແກ້ໄຂ', del: 'ລຶບ', newV: 'ເພີ່ມບ້ານໃໝ່', editV: 'ແກ້ໄຂບ້ານ', confirmDel: 'ລຶບບ້ານນີ້ແທ້ບໍ?', badPw: 'ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ', needName: 'ກະລຸນາໃສ່ຊື່ບ້ານ', needCoord: 'ກະລຸນາໃສ່ພິກັດ (lat/lng) ໃຫ້ຖືກຕ້ອງ', saved: 'ບັນທຶກແລ້ວ ✓ ເວັບໄຊຈະອັບເດດອັດຕະໂນມັດ', saving: 'ກຳລັງບັນທຶກ…', failed: 'ບັນທຶກບໍ່ສຳເລັດ: ', unsaved: 'ມີການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ບັນທຶກ', loaded: 'ໂຫຼດຂໍ້ມູນແລ້ວ: ', modeOnline: 'ໂໝດອອນລາຍ (Google Sheet)', modeFile: 'ໂໝດໄຟລ໌ Excel', noteFile: 'ໂໝດໄຟລ໌: ແກ້ໄຂຂໍ້ມູນ ແລ້ວກົດ "ບັນທຶກ" ເພື່ອດາວໂຫຼດ villages.xlsx ໃໝ່ ຈາກນັ້ນອັບໂຫຼດແທນ data/villages.xlsx ໃນເວັບໄຊ. ຖ້າເປີດຈາກຄອມພິວເຕີໂດຍກົງ ໃຫ້ກົດ "ເປີດໄຟລ໌ Excel" ເພື່ອເລືອກໄຟລ໌.', noteOnline: 'ໂໝດອອນລາຍ: ກົດ "ບັນທຶກ" ເພື່ອສົ່ງການປ່ຽນແປງໄປ Google Sheet ເວັບໄຊຈະອັບເດດເອງ.', manageD: 'ຈັດການເມືອງ', addD: 'ເພີ່ມເມືອງ', distHint: 'ປ່ຽນຊື່ເມືອງຈະອັບເດດທຸກບ້ານໃນເມືອງນັ້ນ. ລຶບໄດ້ສະເພາະເມືອງທີ່ບໍ່ມີບ້ານ.', usedN: 'ບ້ານ', photos: 'ຮູບພາບ', addPhotos: 'ເພີ່ມຮູບ', photoLinkPh: 'ຫຼື ວາງລິ້ງ Google Drive', addLink: 'ເພີ່ມ', uploadingN: 'ກຳລັງອັບໂຫຼດຮູບ… ເຫຼືອ ', photoNeedOnline: 'ການອັບໂຫຼດຮູບຕ້ອງໃຊ້ໂໝດອອນລາຍ — ຫຼື ວາງລິ້ງ Google Drive ແທນ', photoFail: 'ອັບໂຫຼດຮູບບໍ່ສຳເລັດ: ', waitUpload: 'ກະລຸນາລໍຖ້າການອັບໂຫຼດຮູບໃຫ້ແລ້ວກ່ອນ', badLink: 'ລິ້ງບໍ່ຖືກຕ້ອງ', noXlsx: 'ບໍ່ສາມາດໂຫຼດຕົວອ່ານ Excel ໄດ້ (ຕ້ອງການອິນເຕີເນັດ)', feedback: 'ຄຳຕິຊົມ', fbEmpty: 'ຍັງບໍ່ມີຄຳຕິຊົມ', fbNew: 'ໃໝ່', markRead: 'ໝາຍວ່າອ່ານແລ້ວ', fbAnon: '(ບໍ່ມີຊື່)', fbOnline: 'ຄຳຕິຊົມໃຊ້ໄດ້ໃນໂໝດອອນລາຍເທົ່ານັ້ນ', fbDelConfirm: 'ລຶບຄຳຕິຊົມນີ້ແທ້ບໍ?', fbAbout: 'ບ້ານ', siteName: 'ຊື່ລະບົບ', siteNameHint: 'ປ່ຽນຊື່ ແລະ ຄຳອະທິບາຍທີ່ສະແດງຢູ່ຫົວເວັບໄຊ. ຖ້າປ່ອຍວ່າງ ຈະໃຊ້ຊື່ເດີມ.', titleLo: 'ຊື່ລະບົບ (ລາວ)', titleEn: 'ຊື່ລະບົບ (English)', subtitleLo: 'ຄຳອະທິບາຍ (ລາວ)', subtitleEn: 'ຄຳອະທິບາຍ (English)', nameSaved: 'ບັນທຶກແລ້ວ ✓ ເວັບໄຊຈະປ່ຽນພາຍໃນ 1 ນາທີ', pickProvince: 'ເລືອກແຂວງທີ່ມີແລ້ວ', provinceLo: 'ແຂວງ (ລາວ)', provinceEn: 'ແຂວງ (English)', manageP: 'ຈັດການແຂວງ', addP: 'ເພີ່ມແຂວງ', provHint: 'ປ່ຽນຊື່ແຂວງຈະອັບເດດທຸກບ້ານໃນແຂວງນັ້ນ. ລຶບໄດ້ສະເພາະແຂວງທີ່ບໍ່ມີບ້ານ.', allProv: 'ທຸກແຂວງ', updates: 'ອັບເດດ', updHint: 'ລາຍການທີ່ແຈ້ງຜູ້ບໍລິຈາກອັດຕະໂນມັດເມື່ອກົດບັນທຶກ (ປ່ຽນສະຖານະ ຫຼື ເພີ່ມບ້ານໃໝ່). ຖ້າແຈ້ງຜິດ ກົດ "ລຶບ".', updEmpty: 'ຍັງບໍ່ມີການອັບເດດ', announced: 'ແຈ້ງຜູ້ບໍລິຈາກແລ້ວ', updDelConfirm: 'ລຶບການແຈ້ງນີ້ແທ້ບໍ? ຜູ້ບໍລິຈາກຈະບໍ່ເຫັນອີກ', uNew: 'ເພີ່ມບ້ານໃໝ່: ', uMany: 'ເພີ່ມບ້ານໃໝ່ (ຈຳນວນ): ', empty: 'ຍັງບໍ່ມີຂໍ້ມູນ' },
-    en: { adminTitle: 'Admin — Project Map', viewSite: 'View site', login: 'Admin sign in', signIn: 'Sign in', password: 'Password', search: 'Search…', add: 'Add village', openExcel: 'Open Excel file', exportExcel: 'Download Excel', save: 'Save', village: 'Village', district: 'District', statusL: 'Status', tanks: 'Water tanks', people: 'People served', coords: 'Coordinates', villageLo: 'Village name (Lao)', villageEn: 'Village name (English)', pickDistrict: 'Choose an existing district', districtLo: 'District (Lao)', districtEn: 'District (English)', year: 'Year', households: 'Households', pasteGm: 'Paste coordinates from Google Maps', pasteEx: 'e.g. 21.6833, 102.1000', mapHint: 'Click the map or drag the pin to set the location', cancel: 'Cancel', saveRow: 'OK', completed: 'Completed', ongoing: 'In progress', planned: 'Planned', edit: 'Edit', del: 'Delete', newV: 'Add new village', editV: 'Edit village', confirmDel: 'Delete this village?', badPw: 'Wrong password', needName: 'Please enter a village name', needCoord: 'Please enter valid coordinates (lat/lng)', saved: 'Saved ✓ The website updates automatically', saving: 'Saving…', failed: 'Save failed: ', unsaved: 'You have unsaved changes', loaded: 'Loaded villages: ', modeOnline: 'Online mode (Google Sheet)', modeFile: 'Excel file mode', noteFile: 'File mode: edit the data, press "Save" to download a new villages.xlsx, then upload it to replace data/villages.xlsx on your website. If you opened this page straight from your computer, press "Open Excel file" to choose the file.', noteOnline: 'Online mode: press "Save" to send your changes to the Google Sheet. The website updates by itself.', manageD: 'Manage districts', addD: 'Add district', distHint: 'Renaming a district updates all its villages. Only districts with no villages can be deleted.', usedN: 'villages', photos: 'Photos', addPhotos: 'Add photos', photoLinkPh: 'or paste a Google Drive link', addLink: 'Add', uploadingN: 'Uploading photos… remaining ', photoNeedOnline: 'Photo upload needs online mode — or paste a Google Drive link instead', photoFail: 'Photo upload failed: ', waitUpload: 'Please wait for the photo upload to finish', badLink: 'Invalid link', noXlsx: 'Could not load the Excel reader (internet needed)', feedback: 'Feedback', fbEmpty: 'No feedback yet', fbNew: 'New', markRead: 'Mark as read', fbAnon: '(no name)', fbOnline: 'Feedback is available in online mode only', fbDelConfirm: 'Delete this feedback?', fbAbout: 'Village', siteName: 'Site name', siteNameHint: 'Change the title and subtitle shown at the top of the website. Leave a box empty to use the original text.', titleLo: 'Title (Lao)', titleEn: 'Title (English)', subtitleLo: 'Subtitle (Lao)', subtitleEn: 'Subtitle (English)', nameSaved: 'Saved ✓ The website updates within a minute', pickProvince: 'Choose an existing province', provinceLo: 'Province (Lao)', provinceEn: 'Province (English)', manageP: 'Manage provinces', addP: 'Add province', provHint: 'Renaming a province updates all its villages. Only provinces with no villages can be deleted.', allProv: 'All provinces', updates: 'Updates', updHint: 'These are announced to donors automatically when you press Save (status changes and new villages). If one is wrong, press Delete.', updEmpty: 'No updates yet', announced: 'Donors notified:', updDelConfirm: 'Delete this announcement? Donors will no longer see it.', uNew: 'New village added: ', uMany: 'New villages added: ', empty: 'No villages yet' }
+    lo: { adminTitle: 'ລະບົບຜູ້ດູແລ — ແຜນທີ່ໂຄງການ', viewSite: 'ເບິ່ງເວັບໄຊ', login: 'ເຂົ້າສູ່ລະບົບຜູ້ດູແລ', signIn: 'ເຂົ້າສູ່ລະບົບ', password: 'ລະຫັດຜ່ານ', search: 'ຄົ້ນຫາ…', add: 'ເພີ່ມບ້ານ', openExcel: 'ເປີດໄຟລ໌ Excel', exportExcel: 'ດາວໂຫຼດ Excel', save: 'ບັນທຶກ', village: 'ບ້ານ', district: 'ເມືອງ', statusL: 'ສະຖານະ', tanks: 'ຖັງນ້ຳ', people: 'ຜູ້ໄດ້ຮັບຜົນປະໂຫຍດ', coords: 'ພິກັດ', villageLo: 'ຊື່ບ້ານ (ລາວ)', villageEn: 'ຊື່ບ້ານ (English)', pickDistrict: 'ເລືອກເມືອງທີ່ມີແລ້ວ', districtLo: 'ເມືອງ (ລາວ)', districtEn: 'ເມືອງ (English)', year: 'ປີ', households: 'ຄົວເຮືອນ', pasteGm: 'ວາງພິກັດຈາກ Google Maps', pasteEx: 'ຕົວຢ່າງ: 21.6833, 102.1000', mapHint: 'ກົດໃສ່ແຜນທີ່ ຫຼື ລາກໝຸດ ເພື່ອກຳນົດຕຳແໜ່ງ', cancel: 'ຍົກເລີກ', saveRow: 'ຕົກລົງ', completed: 'ສຳເລັດແລ້ວ', ongoing: 'ກຳລັງກໍ່ສ້າງ', planned: 'ແຜນງານ', edit: 'ແກ້ໄຂ', del: 'ລຶບ', newV: 'ເພີ່ມບ້ານໃໝ່', editV: 'ແກ້ໄຂບ້ານ', confirmDel: 'ລຶບບ້ານນີ້ແທ້ບໍ?', badPw: 'ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ', needName: 'ກະລຸນາໃສ່ຊື່ບ້ານ', needCoord: 'ກະລຸນາໃສ່ພິກັດ (lat/lng) ໃຫ້ຖືກຕ້ອງ', saved: 'ບັນທຶກແລ້ວ ✓ ເວັບໄຊຈະອັບເດດອັດຕະໂນມັດ', saving: 'ກຳລັງບັນທຶກ…', failed: 'ບັນທຶກບໍ່ສຳເລັດ: ', unsaved: 'ມີການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ບັນທຶກ', loaded: 'ໂຫຼດຂໍ້ມູນແລ້ວ: ', modeOnline: 'ໂໝດອອນລາຍ (Google Sheet)', modeFile: 'ໂໝດໄຟລ໌ Excel', noteFile: 'ໂໝດໄຟລ໌: ແກ້ໄຂຂໍ້ມູນ ແລ້ວກົດ "ບັນທຶກ" ເພື່ອດາວໂຫຼດ villages.xlsx ໃໝ່ ຈາກນັ້ນອັບໂຫຼດແທນ data/villages.xlsx ໃນເວັບໄຊ. ຖ້າເປີດຈາກຄອມພິວເຕີໂດຍກົງ ໃຫ້ກົດ "ເປີດໄຟລ໌ Excel" ເພື່ອເລືອກໄຟລ໌.', noteOnline: 'ໂໝດອອນລາຍ: ກົດ "ບັນທຶກ" ເພື່ອສົ່ງການປ່ຽນແປງໄປ Google Sheet ເວັບໄຊຈະອັບເດດເອງ.', manageD: 'ຈັດການເມືອງ', addD: 'ເພີ່ມເມືອງ', distHint: 'ປ່ຽນຊື່ເມືອງຈະອັບເດດທຸກບ້ານໃນເມືອງນັ້ນ. ລຶບໄດ້ສະເພາະເມືອງທີ່ບໍ່ມີບ້ານ.', usedN: 'ບ້ານ', photos: 'ຮູບພາບ', addPhotos: 'ເພີ່ມຮູບ', photoLinkPh: 'ຫຼື ວາງລິ້ງ Google Drive', addLink: 'ເພີ່ມ', uploadingN: 'ກຳລັງອັບໂຫຼດຮູບ… ເຫຼືອ ', photoNeedOnline: 'ການອັບໂຫຼດຮູບຕ້ອງໃຊ້ໂໝດອອນລາຍ — ຫຼື ວາງລິ້ງ Google Drive ແທນ', photoFail: 'ອັບໂຫຼດຮູບບໍ່ສຳເລັດ: ', waitUpload: 'ກະລຸນາລໍຖ້າການອັບໂຫຼດຮູບໃຫ້ແລ້ວກ່ອນ', badLink: 'ລິ້ງບໍ່ຖືກຕ້ອງ', noXlsx: 'ບໍ່ສາມາດໂຫຼດຕົວອ່ານ Excel ໄດ້ (ຕ້ອງການອິນເຕີເນັດ)', feedback: 'ຄຳຕິຊົມ', fbEmpty: 'ຍັງບໍ່ມີຄຳຕິຊົມ', fbNew: 'ໃໝ່', markRead: 'ໝາຍວ່າອ່ານແລ້ວ', fbAnon: '(ບໍ່ມີຊື່)', fbOnline: 'ຄຳຕິຊົມໃຊ້ໄດ້ໃນໂໝດອອນລາຍເທົ່ານັ້ນ', fbDelConfirm: 'ລຶບຄຳຕິຊົມນີ້ແທ້ບໍ?', fbAbout: 'ບ້ານ', siteName: 'ຊື່ລະບົບ', siteNameHint: 'ປ່ຽນຊື່ ແລະ ຄຳອະທິບາຍທີ່ສະແດງຢູ່ຫົວເວັບໄຊ. ຖ້າປ່ອຍວ່າງ ຈະໃຊ້ຊື່ເດີມ.', titleLo: 'ຊື່ລະບົບ (ລາວ)', titleEn: 'ຊື່ລະບົບ (English)', subtitleLo: 'ຄຳອະທິບາຍ (ລາວ)', subtitleEn: 'ຄຳອະທິບາຍ (English)', nameSaved: 'ບັນທຶກແລ້ວ ✓ ເວັບໄຊຈະປ່ຽນພາຍໃນ 1 ນາທີ', pickProvince: 'ເລືອກແຂວງທີ່ມີແລ້ວ', provinceLo: 'ແຂວງ (ລາວ)', provinceEn: 'ແຂວງ (English)', manageP: 'ຈັດການແຂວງ', addP: 'ເພີ່ມແຂວງ', provHint: 'ປ່ຽນຊື່ແຂວງຈະອັບເດດທຸກບ້ານໃນແຂວງນັ້ນ. ລຶບໄດ້ສະເພາະແຂວງທີ່ບໍ່ມີບ້ານ.', allProv: 'ທຸກແຂວງ', updates: 'ອັບເດດ', updHint: 'ລາຍການທີ່ແຈ້ງຜູ້ບໍລິຈາກອັດຕະໂນມັດເມື່ອກົດບັນທຶກ (ປ່ຽນສະຖານະ ຫຼື ເພີ່ມບ້ານໃໝ່). ຖ້າແຈ້ງຜິດ ກົດ "ລຶບ".', updEmpty: 'ຍັງບໍ່ມີການອັບເດດ', announced: 'ແຈ້ງຜູ້ບໍລິຈາກແລ້ວ', updDelConfirm: 'ລຶບການແຈ້ງນີ້ແທ້ບໍ? ຜູ້ບໍລິຈາກຈະບໍ່ເຫັນອີກ', uNew: 'ເພີ່ມບ້ານໃໝ່: ', uMany: 'ເພີ່ມບ້ານໃໝ່ (ຈຳນວນ): ', empty: 'ຍັງບໍ່ມີຂໍ້ມູນ', pipeTitle: 'ທໍ່ນ້ຳ (ເສັ້ນທາງຈາກແມ່ນ້ຳຫາຖັງ)', pipeEdit: 'ແກ້ໄຂເສັ້ນທາງທໍ່', pipeNone: 'ຍັງບໍ່ມີເສັ້ນທາງທໍ່', pipeN: 'ເສັ້ນ', pipeAdd: 'ເພີ່ມທໍ່ອີກເສັ້ນ', pipeUndo: 'ຍ້ອນຈຸດຄືນ', pipeClear: 'ລຶບເສັ້ນນີ້', satellite: 'ດາວທຽມ', pipeHint: 'ກົດໃສ່ແຜນທີ່ເພື່ອເພີ່ມຈຸດຕາມເສັ້ນທໍ່ (ຈາກແມ່ນ້ຳ ຫາ ຖັງ). ລາກຈຸດເພື່ອຍ້າຍ, ກົດຈຸດເພື່ອລຶບ. ສີ່ຫຼ່ຽມ = ບ້ານ/ຖັງ.', pipeName: 'ທໍ່', km: 'ກມ.', pipeTooBig: 'ຂໍ້ມູນທໍ່ຍາວເກີນໄປ ກະລຸນາຫຼຸດຈຸດ', pipeDelConfirm: 'ລຶບທໍ່ເສັ້ນນີ້ແທ້ບໍ?' },
+    en: { adminTitle: 'Admin — Project Map', viewSite: 'View site', login: 'Admin sign in', signIn: 'Sign in', password: 'Password', search: 'Search…', add: 'Add village', openExcel: 'Open Excel file', exportExcel: 'Download Excel', save: 'Save', village: 'Village', district: 'District', statusL: 'Status', tanks: 'Water tanks', people: 'People served', coords: 'Coordinates', villageLo: 'Village name (Lao)', villageEn: 'Village name (English)', pickDistrict: 'Choose an existing district', districtLo: 'District (Lao)', districtEn: 'District (English)', year: 'Year', households: 'Households', pasteGm: 'Paste coordinates from Google Maps', pasteEx: 'e.g. 21.6833, 102.1000', mapHint: 'Click the map or drag the pin to set the location', cancel: 'Cancel', saveRow: 'OK', completed: 'Completed', ongoing: 'In progress', planned: 'Planned', edit: 'Edit', del: 'Delete', newV: 'Add new village', editV: 'Edit village', confirmDel: 'Delete this village?', badPw: 'Wrong password', needName: 'Please enter a village name', needCoord: 'Please enter valid coordinates (lat/lng)', saved: 'Saved ✓ The website updates automatically', saving: 'Saving…', failed: 'Save failed: ', unsaved: 'You have unsaved changes', loaded: 'Loaded villages: ', modeOnline: 'Online mode (Google Sheet)', modeFile: 'Excel file mode', noteFile: 'File mode: edit the data, press "Save" to download a new villages.xlsx, then upload it to replace data/villages.xlsx on your website. If you opened this page straight from your computer, press "Open Excel file" to choose the file.', noteOnline: 'Online mode: press "Save" to send your changes to the Google Sheet. The website updates by itself.', manageD: 'Manage districts', addD: 'Add district', distHint: 'Renaming a district updates all its villages. Only districts with no villages can be deleted.', usedN: 'villages', photos: 'Photos', addPhotos: 'Add photos', photoLinkPh: 'or paste a Google Drive link', addLink: 'Add', uploadingN: 'Uploading photos… remaining ', photoNeedOnline: 'Photo upload needs online mode — or paste a Google Drive link instead', photoFail: 'Photo upload failed: ', waitUpload: 'Please wait for the photo upload to finish', badLink: 'Invalid link', noXlsx: 'Could not load the Excel reader (internet needed)', feedback: 'Feedback', fbEmpty: 'No feedback yet', fbNew: 'New', markRead: 'Mark as read', fbAnon: '(no name)', fbOnline: 'Feedback is available in online mode only', fbDelConfirm: 'Delete this feedback?', fbAbout: 'Village', siteName: 'Site name', siteNameHint: 'Change the title and subtitle shown at the top of the website. Leave a box empty to use the original text.', titleLo: 'Title (Lao)', titleEn: 'Title (English)', subtitleLo: 'Subtitle (Lao)', subtitleEn: 'Subtitle (English)', nameSaved: 'Saved ✓ The website updates within a minute', pickProvince: 'Choose an existing province', provinceLo: 'Province (Lao)', provinceEn: 'Province (English)', manageP: 'Manage provinces', addP: 'Add province', provHint: 'Renaming a province updates all its villages. Only provinces with no villages can be deleted.', allProv: 'All provinces', updates: 'Updates', updHint: 'These are announced to donors automatically when you press Save (status changes and new villages). If one is wrong, press Delete.', updEmpty: 'No updates yet', announced: 'Donors notified:', updDelConfirm: 'Delete this announcement? Donors will no longer see it.', uNew: 'New village added: ', uMany: 'New villages added: ', empty: 'No villages yet', pipeTitle: 'Water pipe (route from river to tank)', pipeEdit: 'Edit pipe route', pipeNone: 'No pipe route yet', pipeN: 'pipe(s)', pipeAdd: 'Add another pipe', pipeUndo: 'Undo last point', pipeClear: 'Clear this line', satellite: 'Satellite', pipeHint: 'Click the map to add points along the pipe (from the river to the tank). Drag a point to move it, click a point to remove it. The square is the village / tank.', pipeName: 'Pipe', km: 'km', pipeTooBig: 'Pipe data is too long, please use fewer points', pipeDelConfirm: 'Delete this pipe?' }
   };
   var curPhotos = [], uploading = 0, localThumbs = {};
+  var PIPE_COLORS = ['#d93025', '#1a73e8', '#f29900', '#188038', '#9334e6', '#202124'];
+  var curPipes = [], curPipesRaw = '', pw = [], pAct = 0, pmap2 = null, pLayer = null, pStreet = null, pSat = null, pSatOn = false;
+  function pipesOn() { return C.showPipes !== false; }
+  function hav(a, b) {
+    var R = 6371, rad = Math.PI / 180, dLa = (b[0] - a[0]) * rad, dLo = (b[1] - a[1]) * rad;
+    var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+  function pipeKm(pts) { var k = 0; for (var i = 1; i < pts.length; i++) k += hav(pts[i - 1], pts[i]); return k; }
+  function parsePipes(str) {
+    if (!str) return [];
+    try {
+      var a = JSON.parse(String(str)); if (!Array.isArray(a)) return null;
+      return a.map(function (x) {
+        var pts = (x && x.p || []).filter(function (q) { return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]); }).map(function (q) { return [+q[0], +q[1]]; });
+        return { n: String(x && x.n || '').slice(0, 60), c: /^#[0-9a-f]{6}$/i.test(x && x.c || '') ? x.c : PIPE_COLORS[0], p: pts };
+      });
+    } catch (e) { return null; }
+  }
   var DEF_PROV = { lo: 'ຜົ້ງສາລີ', en: 'Phongsaly' }, extraProv = [], distList = [];
   var lang = 'lo', extra = [], rows = [], dirty = false, password = '', online = !!C.adminApiUrl, editIdx = -1, pm = null, pmark = null;
   try { lang = localStorage.getItem('donormap-lang') || 'lo'; } catch (e) {}
@@ -127,6 +146,8 @@
     $('#dlgTitle').textContent = i >= 0 ? t('editV') : t('newV');
     COLS.forEach(function (c) { if (f.elements[c]) f.elements[c].value = r[c] === undefined ? '' : r[c]; });
     curPhotos = r.photos ? String(r.photos).split(',').map(function (x) { return x.trim(); }).filter(Boolean) : [];
+    var pp = parsePipes(r.pipes); curPipes = pp || []; curPipesRaw = pp ? '' : String(r.pipes || '');
+    $('#pipeBox').hidden = !pipesOn(); pipeSummary();
     renderThumbs(); $('#photoMsg').textContent = ''; $('#photoLink').value = '';
     $('#paste').value = ''; $('#formErr').textContent = ''; renderDistPick();
     $('#dlg').showModal();
@@ -149,6 +170,8 @@
     var f = $('#form'), o = {}; COLS.forEach(function (c) { var el = f.elements[c]; o[c] = el ? el.value.trim() : ''; });
     if (uploading > 0) { $('#formErr').textContent = t('waitUpload'); return false; }
     o.photos = curPhotos.join(',');
+    o.pipes = curPipes.length ? JSON.stringify(curPipes.map(function (p) { return { n: p.n, c: p.c, p: p.p }; })) : curPipesRaw;
+    if (o.pipes.length > 45000) { $('#formErr').textContent = t('pipeTooBig'); return false; }
     if (!o.province_lo && !o.province_en) { var dp0 = provinces()[0] || DEF_PROV; o.province_lo = dp0.lo; o.province_en = dp0.en; }
     if (!o.village_lo && !o.village_en) { $('#formErr').textContent = t('needName'); return false; }
     var lat = parseFloat(o.lat), lng = parseFloat(o.lng);
@@ -160,6 +183,92 @@
   }
 
 
+
+  /* ---------- water pipes ---------- */
+  function pipeSummary() {
+    var n = curPipes.length, tot = curPipes.reduce(function (a, p) { return a + pipeKm(p.p); }, 0);
+    $('#pipeSum').textContent = n ? n + ' ' + t('pipeN') + ' · ' + tot.toFixed(2) + ' ' + t('km') : t('pipeNone');
+  }
+  function newPipe(i) { return { n: t('pipeName') + ' ' + (i + 1), c: PIPE_COLORS[i % PIPE_COLORS.length], p: [] }; }
+  function renderPipeList() {
+    $('#pipeList').innerHTML = pw.map(function (p, i) {
+      return '<div class="prow' + (i === pAct ? ' on' : '') + '" data-i="' + i + '"><input class="pn" value="' + esc(p.n) + '" maxlength="60" aria-label="name">' +
+        '<span class="sw">' + PIPE_COLORS.map(function (c) { return '<button type="button" class="swb' + (c === p.c.toLowerCase() ? ' on' : '') + '" data-c="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>'; }).join('') +
+        '<input type="color" class="cpk" value="' + p.c + '" aria-label="color"></span>' +
+        '<b class="km">' + pipeKm(p.p).toFixed(2) + ' ' + t('km') + '</b><button type="button" class="mini del" data-x="' + i + '">' + t('del') + '</button></div>';
+    }).join('');
+  }
+  function drawPipe() {
+    if (!pmap2) return;
+    pLayer.clearLayers();
+    var f = $('#form'), vl = parseFloat(f.lat.value), vg = parseFloat(f.lng.value);
+    if (!isNaN(vl) && !isNaN(vg)) L.marker([vl, vg], { icon: L.divIcon({ className: '', html: '<div class="pdot tank" style="background:#0f7d8f"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), interactive: false }).addTo(pLayer);
+    pw.forEach(function (p, i) {
+      var act = i === pAct;
+      if (p.p.length > 1) L.polyline(p.p, { color: p.c, weight: act ? 5 : 3, opacity: act ? 1 : 0.6, interactive: false }).addTo(pLayer);
+      if (!act) return;
+      p.p.forEach(function (q, k) {
+        var m = L.marker(q, { draggable: true, icon: L.divIcon({ className: '', html: '<div class="pdot" style="background:' + p.c + '"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }) }).addTo(pLayer);
+        m.on('dragend', function () { var ll = m.getLatLng(); p.p[k] = [+ll.lat.toFixed(5), +ll.lng.toFixed(5)]; drawPipe(); renderPipeList(); });
+        m.on('click', function () { p.p.splice(k, 1); drawPipe(); renderPipeList(); });
+      });
+    });
+  }
+  function openPipes() {
+    if (typeof L === 'undefined') return;
+    pw = JSON.parse(JSON.stringify(curPipes)); if (!pw.length) pw = [newPipe(0)]; pAct = 0;
+    $('#pipedlg').showModal(); renderPipeList();
+    setTimeout(function () {
+      if (!pmap2) {
+        pmap2 = L.map('pipemap', { maxZoom: 19 });
+        pStreet = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(pmap2);
+        pSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery &copy; Esri' });
+        pLayer = L.layerGroup().addTo(pmap2);
+        pmap2.on('click', function (e) {
+          var p = pw[pAct]; if (!p) return;
+          p.p.push([+e.latlng.lat.toFixed(5), +e.latlng.lng.toFixed(5)]); drawPipe(); renderPipeList();
+        });
+      }
+      pmap2.invalidateSize();
+      var f = $('#form'), vl = parseFloat(f.lat.value), vg = parseFloat(f.lng.value), b = L.latLngBounds([]);
+      pw.forEach(function (p) { p.p.forEach(function (q) { b.extend(q); }); });
+      if (!isNaN(vl) && !isNaN(vg)) b.extend([vl, vg]);
+      if (b.isValid() && (pw.some(function (p) { return p.p.length; }) )) pmap2.fitBounds(b, { padding: [30, 30], maxZoom: 18 });
+      else pmap2.setView(!isNaN(vl) && !isNaN(vg) ? [vl, vg] : C.center, !isNaN(vl) ? 15 : 9);
+      drawPipe();
+    }, 80);
+  }
+  $('#pipeEdit').onclick = openPipes;
+  $('#pipeCancel').onclick = function () { $('#pipedlg').close(); };
+  $('#pipeOk').onclick = function () {
+    curPipes = pw.filter(function (p) { return p.p.length >= 2; }).map(function (p) { return { n: p.n.trim(), c: p.c, p: p.p }; });
+    curPipesRaw = ''; pipeSummary(); $('#pipedlg').close();
+  };
+  $('#pipeAdd').onclick = function () { pw.push(newPipe(pw.length)); pAct = pw.length - 1; renderPipeList(); drawPipe(); };
+  $('#pipeUndo').onclick = function () { if (pw[pAct]) { pw[pAct].p.pop(); renderPipeList(); drawPipe(); } };
+  $('#pipeClear').onclick = function () { if (pw[pAct]) { pw[pAct].p = []; renderPipeList(); drawPipe(); } };
+  $('#pipeSat').onclick = function () {
+    if (!pmap2) return; pSatOn = !pSatOn; this.setAttribute('aria-pressed', pSatOn);
+    if (pSatOn) { pmap2.removeLayer(pStreet); pSat.addTo(pmap2); } else { pmap2.removeLayer(pSat); pStreet.addTo(pmap2); }
+  };
+  $('#pipeList').addEventListener('click', function (e) {
+    var row = e.target.closest('.prow'); if (!row) return; var i = +row.dataset.i;
+    if (e.target.dataset.x !== undefined) {
+      if (!confirm(t('pipeDelConfirm'))) return;
+      pw.splice(i, 1); if (!pw.length) pw.push(newPipe(0)); pAct = Math.min(pAct, pw.length - 1); renderPipeList(); drawPipe(); return;
+    }
+    if (e.target.dataset.c) { pw[i].c = e.target.dataset.c; pAct = i; renderPipeList(); drawPipe(); return; }
+    if (e.target.classList.contains('cpk') || e.target.classList.contains('pn')) { if (pAct !== i) { pAct = i; row.parentNode.querySelectorAll('.prow').forEach(function (r) { r.classList.toggle('on', +r.dataset.i === i); }); drawPipe(); } return; }
+    pAct = i; renderPipeList(); drawPipe();
+  });
+  $('#pipeList').addEventListener('input', function (e) {
+    var row = e.target.closest('.prow'); if (!row) return; var i = +row.dataset.i;
+    if (e.target.classList.contains('pn')) pw[i].n = e.target.value;
+  });
+  $('#pipeList').addEventListener('change', function (e) {
+    if (!e.target.classList.contains('cpk')) return;
+    var i = +e.target.closest('.prow').dataset.i; pw[i].c = e.target.value; pAct = i; renderPipeList(); drawPipe();
+  });
 
   /* ---------- photos ---------- */
   function thumbUrl(id, w) { return localThumbs[id] || ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 300)); }

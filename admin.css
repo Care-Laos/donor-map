@@ -91,3 +91,19 @@ dialog{margin:auto}
 #plist{display:flex;flex-direction:column;gap:8px}
 dialog#pdlg{width:min(620px,96vw)}
 .provfilter{padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:.88rem;max-width:200px}
+
+dialog#pipedlg{width:min(760px,96vw)}
+#pipeform{padding:18px}
+#pipemap{height:360px;border-radius:12px;background:#dfe9ec;border:1px solid var(--line);margin:10px 0 6px}
+.pickrow.wrap{flex-wrap:wrap}
+.pipelist{display:grid;gap:8px;margin:10px 0}
+.prow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.prow.on{border-color:var(--brand-2);background:var(--soft)}
+.prow .pn{flex:1;min-width:120px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.85rem}
+.prow .sw{display:flex;gap:5px;align-items:center}
+.prow .swb{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9aa;cursor:pointer;padding:0}
+.prow .swb.on{box-shadow:0 0 0 2px #0b3a45}
+.prow .cpk{width:30px;height:26px;padding:0;border:0;background:none;cursor:pointer}
+.prow .km{font-size:.82rem;white-space:nowrap}
+.pdot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.pdot.tank{border-radius:3px}

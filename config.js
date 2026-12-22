@@ -7,6 +7,9 @@ window.DONOR_CONFIG = {
   //    (Every popup still has "Open in Google Maps" buttons that need no key.)
   googleMapsApiKey: "",
 
+  // Water pipe lines on the map: true = show, false = hide (the pipe data stays in the Google Sheet).
+  showPipes: true,
+
   // Google Sheet (optional, used first when filled in).
   // Paste the normal share link of your Google Sheet (Share -> "Anyone with the link" -> Viewer).
   // The sheet tab must be named "Villages" and use the same columns as data/villages.xlsx.
