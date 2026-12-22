@@ -306,7 +306,7 @@
       pw.splice(i, 1); if (!pw.length) pw.push(newPipe(0)); pAct = Math.min(pAct, pw.length - 1); renderPipeList(); drawPipe(); return;
     }
     if (e.target.dataset.c) { pw[i].c = e.target.dataset.c; pAct = i; renderPipeList(); drawPipe(); return; }
-    if (e.target.classList.contains('cpk') || e.target.classList.contains('pn')) { if (pAct !== i) { pAct = i; row.parentNode.querySelectorAll('.prow').forEach(function (r) { r.classList.toggle('on', +r.dataset.i === i); }); drawPipe(); } return; }
+    if (e.target.classList.contains('cpk') || e.target.classList.contains('pn') || e.target.classList.contains('pwid')) { if (pAct !== i) { pAct = i; row.parentNode.querySelectorAll('.prow').forEach(function (r) { r.classList.toggle('on', +r.dataset.i === i); }); drawPipe(); } return; }
     pAct = i; renderPipeList(); drawPipe();
   });
   $('#pipeList').addEventListener('input', function (e) {
