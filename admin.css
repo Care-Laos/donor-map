@@ -103,7 +103,9 @@ dialog#pipedlg{width:min(760px,96vw)}
 .prow .sw{display:flex;gap:5px;align-items:center}
 .prow .swb{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9aa;cursor:pointer;padding:0}
 .prow .swb.on{box-shadow:0 0 0 2px #0b3a45}
+.prow .pwid{padding:3px 4px;border:1px solid #9aa;border-radius:6px;font:inherit;font-size:12px}
 .prow .cpk{width:30px;height:26px;padding:0;border:0;background:none;cursor:pointer}
 .prow .km{font-size:.82rem;white-space:nowrap}
 .pdot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 .pdot.tank{border-radius:3px}
+#form>*,#dform>*,#pform>*{flex-shrink:0}

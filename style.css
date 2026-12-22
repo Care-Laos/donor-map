@@ -196,5 +196,7 @@ dialog.fbdlg{margin:auto}
 .pipeinfo .pr i{width:22px;height:0;border-top:4px solid;border-radius:2px;flex:none}
 .pipeinfo .pr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pipeinfo .pr b{white-space:nowrap}
+.pipeinfo .pgm{display:block;margin-top:8px;padding:9px;border-radius:10px;background:var(--brand);color:#fff;text-align:center;font-weight:600;font-size:.82rem;text-decoration:none}
+.pipeinfo .pgmnote{margin-top:6px;font-size:.7rem;color:var(--muted);line-height:1.4}
 .pipeinfo .ptot{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
 .pipeinfo button{margin-top:8px;width:100%;padding:9px;border-radius:10px;border:1.5px solid var(--brand-2);color:var(--brand);font-weight:600;font-size:.84rem;background:#fff;cursor:pointer}

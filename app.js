@@ -60,7 +60,7 @@
       var a = JSON.parse(String(str)); if (!Array.isArray(a)) return [];
       return a.map(function (x) {
         var pts = (x && x.p || []).filter(function (q) { return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]); }).map(function (q) { return [+q[0], +q[1]]; });
-        return { n: String(x && x.n || '').slice(0, 60), c: /^#[0-9a-f]{6}$/i.test(x && x.c || '') ? x.c : PIPE_DEF, p: pts, km: pipeKm(pts) };
+        return { n: String(x && x.n || '').slice(0, 60), c: /^#[0-9a-f]{6}$/i.test(x && x.c || '') ? x.c : PIPE_DEF, p: pts, km: pipeKm(pts), w: [2, 3, 5].indexOf(+(x && x.w)) >= 0 ? +x.w : 3 };
       }).filter(function (x) { return x.p.length >= 2; });
     } catch (e) { return []; }
   }
@@ -125,10 +125,10 @@
         var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, anim = !!animate && !reduce, gs = [], items = [], maxKm = 0;
         list.forEach(function (p) {
           var start = anim ? [p.p[0], p.p[0]] : p.p;
-          var cas = L.polyline(start, { color: '#ffffff', weight: 8, opacity: 0.9, lineCap: 'round', lineJoin: 'round', interactive: false });
-          var ln = L.polyline(start, { color: p.c, weight: 4.5, opacity: 1, lineCap: 'round', lineJoin: 'round' });
+          var cas = L.polyline(start, { color: '#ffffff', weight: p.w + 3, opacity: 0.9, lineCap: 'round', lineJoin: 'round', interactive: false });
+          var ln = L.polyline(start, { color: p.c, weight: p.w, opacity: 1, lineCap: 'round', lineJoin: 'round' });
           ln.bindTooltip((p.n ? esc(p.n) + ' · ' : '') + p.km.toFixed(2) + ' km', { sticky: true });
-          var tip = anim ? L.circleMarker(p.p[0], { radius: 6, color: p.c, weight: 3, fillColor: '#ffffff', fillOpacity: 1, interactive: false }) : null;
+          var tip = anim ? L.circleMarker(p.p[0], { radius: 3 + p.w, color: p.c, weight: 2, fillColor: '#ffffff', fillOpacity: 1, interactive: false }) : null;
           gs.push(cas, ln); if (tip) gs.push(tip);
           items.push({ p: p, cas: cas, ln: ln, tip: tip }); if (p.km > maxKm) maxKm = p.km;
         });
@@ -325,13 +325,21 @@
   function gmapsUrl(v) { return 'https://www.google.com/maps/search/?api=1&query=' + v.lat + ',' + v.lng; }
   function dirUrl(v) { return 'https://www.google.com/maps/dir/?api=1&destination=' + v.lat + ',' + v.lng; }
 
+  function pipeGmUrl(pts) {
+    var n = pts.length, mid = pts.slice(1, n - 1), wp = [];
+    if (mid.length <= 8) wp = mid; else for (var i = 0; i < 8; i++) wp.push(mid[Math.round(i * (mid.length - 1) / 7)]);
+    var f = function (q) { return q[0].toFixed(5) + ',' + q[1].toFixed(5); };
+    return 'https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=' + f(pts[0]) + '&destination=' + f(pts[n - 1]) + (wp.length ? '&waypoints=' + wp.map(f).join('%7C') : '');
+  }
   function pipeHtml(v) {
     if (!PIPES_ON || !v.pipes || !v.pipes.length) return '';
     var tot = v.pipes.reduce(function (a, p) { return a + p.km; }, 0), fmt = function (k) { return k.toFixed(2) + ' ' + t('km'); };
     return '<div class="pipeinfo"><div class="pt">' + t('pipeTitle') + '</div>' +
       v.pipes.map(function (p) { return '<div class="pr"><i style="border-color:' + p.c + '"></i><span>' + esc(p.n || t('pipeTitle')) + '</span><b>' + fmt(p.km) + '</b></div>'; }).join('') +
       (v.pipes.length > 1 ? '<div class="pr ptot"><span>' + t('pipeTotal') + '</span><b>' + fmt(tot) + '</b></div>' : '') +
-      '<button type="button" id="pipeBtn">' + t('pipeShow') + '</button></div>';
+      '<button type="button" id="pipeBtn">' + t('pipeShow') + '</button>' +
+      v.pipes.map(function (p) { return '<a class="pgm" target="_blank" rel="noopener" href="' + pipeGmUrl(p.p) + '">' + t('pipeGm') + (v.pipes.length > 1 ? ' — ' + esc(p.n || t('pipeTitle')) : '') + '</a>'; }).join('') +
+      '<div class="pgmnote">' + t('pipeGmNote') + '</div></div>';
   }
   function drawPipes(v, fit, anim) {
     if (!mapApi || !mapApi.pipes) return;
