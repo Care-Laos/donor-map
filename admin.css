@@ -117,3 +117,6 @@ dialog#pipedlg{width:min(760px,96vw)}
 .pdot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 .pdot.tank{border-radius:3px}
 #form>*,#dform>*,#pform>*{flex-shrink:0}
+
+#pipemap.penon,#pipemap.penon .leaflet-container{cursor:crosshair;touch-action:none}
+#pipePen[aria-pressed=true]{background:#0f7d8f;color:#fff;border-color:#0f7d8f}
