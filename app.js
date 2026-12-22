@@ -325,12 +325,19 @@
   function gmapsUrl(v) { return 'https://www.google.com/maps/search/?api=1&query=' + v.lat + ',' + v.lng; }
   function dirUrl(v) { return 'https://www.google.com/maps/dir/?api=1&destination=' + v.lat + ',' + v.lng; }
 
-  function pipeGmUrl(pts) {
-    var n = pts.length, mid = pts.slice(1, n - 1), wp = [];
-    if (mid.length <= 8) wp = mid; else for (var i = 0; i < 8; i++) wp.push(mid[Math.round(i * (mid.length - 1) / 7)]);
-    var f = function (q) { return q[0].toFixed(5) + ',' + q[1].toFixed(5); };
-    return 'https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=' + f(pts[0]) + '&destination=' + f(pts[n - 1]) + (wp.length ? '&waypoints=' + wp.map(f).join('%7C') : '');
+  function xe(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function pipeKml(v) {
+    var nm = xe(v.en || v.lo || 'Village');
+    var out = '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' + nm + ' - water pipe</name>\n' +
+      '<Placemark><name>' + xe(v.lo || nm) + (v.en && v.lo ? ' / ' + xe(v.en) : '') + '</name><Point><coordinates>' + v.lng + ',' + v.lat + ',0</coordinates></Point></Placemark>\n';
+    v.pipes.forEach(function (p) {
+      var h = p.c.replace('#', ''), kc = 'ff' + h.slice(4, 6) + h.slice(2, 4) + h.slice(0, 2);
+      out += '<Placemark><name>' + xe(p.n || 'Pipe') + ' (' + p.km.toFixed(2) + ' km)</name><Style><LineStyle><color>' + kc + '</color><width>' + (p.w + 1) + '</width></LineStyle></Style><LineString><tessellate>1</tessellate><altitudeMode>clampToGround</altitudeMode><coordinates>' +
+        p.p.map(function (q) { return q[1] + ',' + q[0] + ',0'; }).join(' ') + '</coordinates></LineString></Placemark>\n';
+    });
+    return out + '</Document></kml>';
   }
+  function earthUrl(v) { return 'https://earth.google.com/web/@' + v.lat + ',' + v.lng + ',400a,2500d,35y,0h,0t,0r'; }
   function pipeHtml(v) {
     if (!PIPES_ON || !v.pipes || !v.pipes.length) return '';
     var tot = v.pipes.reduce(function (a, p) { return a + p.km; }, 0), fmt = function (k) { return k.toFixed(2) + ' ' + t('km'); };
@@ -338,8 +345,9 @@
       v.pipes.map(function (p) { return '<div class="pr"><i style="border-color:' + p.c + '"></i><span>' + esc(p.n || t('pipeTitle')) + '</span><b>' + fmt(p.km) + '</b></div>'; }).join('') +
       (v.pipes.length > 1 ? '<div class="pr ptot"><span>' + t('pipeTotal') + '</span><b>' + fmt(tot) + '</b></div>' : '') +
       '<button type="button" id="pipeBtn">' + t('pipeShow') + '</button>' +
-      v.pipes.map(function (p) { return '<a class="pgm" target="_blank" rel="noopener" href="' + pipeGmUrl(p.p) + '">' + t('pipeGm') + (v.pipes.length > 1 ? ' — ' + esc(p.n || t('pipeTitle')) : '') + '</a>'; }).join('') +
-      '<div class="pgmnote">' + t('pipeGmNote') + '</div></div>';
+      '<a class="pgm" target="_blank" rel="noopener" href="' + earthUrl(v) + '">' + t('pipeEarth') + '</a>' +
+      '<button type="button" id="pipeKml" class="pgm2">' + t('pipeKml') + '</button>' +
+      '<div class="pgmnote">' + t('pipeKmlNote') + '</div></div>';
   }
   function drawPipes(v, fit, anim) {
     if (!mapApi || !mapApi.pipes) return;
@@ -366,6 +374,11 @@
       '<div class="coords"><span>' + v.lat.toFixed(5) + ', ' + v.lng.toFixed(5) + '</span><button type="button" id="copyBtn">' + t('copyCoords') + '</button></div>';
     $('#closeDetail').onclick = function () { select(null); };
     if ($('#pipeBtn')) $('#pipeBtn').onclick = function () { drawPipes(v, true, true); };
+    if ($('#pipeKml')) $('#pipeKml').onclick = function () {
+      var blob = new Blob([pipeKml(v)], { type: 'application/vnd.google-earth.kml+xml' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'pipe-' + String(v.en || v.id || 'village').replace(/[^A-Za-z0-9]+/g, '-') + '.kml';
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    };
     el.querySelectorAll('.gallery img').forEach(function (im) { im.onclick = function () { lightbox(v.photos, +im.dataset.p); }; });
     $('#copyBtn').onclick = function () {
       var txt = v.lat + ', ' + v.lng, b = this;
