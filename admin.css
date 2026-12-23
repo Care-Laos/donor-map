@@ -120,3 +120,8 @@ dialog#pipedlg{width:min(760px,96vw)}
 
 #pipemap.penon,#pipemap.penon .leaflet-container{cursor:crosshair;touch-action:none}
 #pipePen[aria-pressed=true]{background:#0f7d8f;color:#fff;border-color:#0f7d8f}
+
+#pipeTank[aria-pressed=true]{background:#0f7d8f;color:#fff;border-color:#0f7d8f}
+#pipemap.tankon,#pipemap.tankon .leaflet-container{cursor:crosshair}
+.tankpin{width:28px;height:28px;border-radius:9px;background:#fff;border:3px solid #d93025;box-shadow:0 1px 5px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.tankpin.act{box-shadow:0 0 0 3px rgba(15,125,143,.45),0 1px 5px rgba(0,0,0,.45)}

@@ -201,3 +201,5 @@ dialog.fbdlg{margin:auto}
 .pipeinfo .pgmnote{margin-top:6px;font-size:.7rem;color:var(--muted);line-height:1.4}
 .pipeinfo .ptot{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
 .pipeinfo button{margin-top:8px;width:100%;padding:9px;border-radius:10px;border:1.5px solid var(--brand-2);color:var(--brand);font-weight:600;font-size:.84rem;background:#fff;cursor:pointer}
+
+.tankpin{width:28px;height:28px;border-radius:9px;background:#fff;border:3px solid #d93025;box-shadow:0 1px 5px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
