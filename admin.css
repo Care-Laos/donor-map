@@ -153,3 +153,5 @@ dialog#kmzdlg{width:min(760px,96vw)}
 #kmzList input[type=checkbox]{width:18px;height:18px;padding:0;border:0;box-shadow:none;flex:none;accent-color:#0f7d8f}
 #kmzList .kvh{font-size:.95rem}
 #kmzList{outline:0}
+
+.kloc{display:flex;flex-wrap:wrap;gap:6px}.kloc select{width:auto;min-width:0;flex:1 1 130px;padding:6px 8px;font-size:.85rem}.kloc .btn{flex:0 0 auto}#kmzAll{grid-column:1/-1}
