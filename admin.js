@@ -214,13 +214,13 @@
       if (!act) return;
       p.p.forEach(function (q, k) {
         var m = L.marker(q, { draggable: true, icon: L.divIcon({ className: '', html: '<div class="pdot" style="background:' + p.c + '"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }) }).addTo(pLayer);
-        m.on('dragend', function () { var ll = m.getLatLng(); p.p[k] = [+ll.lat.toFixed(5), +ll.lng.toFixed(5)]; drawPipe(); renderPipeList(); });
-        m.on('click', function () { p.p.splice(k, 1); drawPipe(); renderPipeList(); });
+        m.on('dragend', function () { var ll = m.getLatLng(); p._u = null; p.p[k] = [+ll.lat.toFixed(5), +ll.lng.toFixed(5)]; drawPipe(); renderPipeList(); });
+        m.on('click', function () { p._u = null; p.p.splice(k, 1); drawPipe(); renderPipeList(); });
       });
     });
   }
   /* ---------- pen: draw freehand along a road, the line is simplified into a few points ---------- */
-  var penOn = false, penEnd = 0, penPts = null, penLine = null, tankOn = false;
+  var penOn = false, penEnd = 0, penPts = null, penLine = null, tankOn = false, penMode = 'append';
   function tankSet(on) {
     tankOn = !!on; $('#pipeTank').setAttribute('aria-pressed', tankOn); $('#pipemap').classList.toggle('tankon', tankOn);
     if (tankOn) penSet(false);
@@ -252,6 +252,11 @@
       if (!penOn || !e.isPrimary || (e.button && e.button !== 0) || e.target.closest('.leaflet-marker-icon,.leaflet-control')) return;
       var p = pw[pAct]; if (!p) return;
       penPts = [cp(e)]; el.setPointerCapture(e.pointerId); e.preventDefault();
+      penMode = 'append';
+      if (p.p.length) {   /* start near the end = continue, near the start = extend backwards, far away = a new pipe (no long straight line) */
+        var lp = pmap2.latLngToContainerPoint(p.p[p.p.length - 1]), fp = pmap2.latLngToContainerPoint(p.p[0]), s0 = penPts[0];
+        if (Math.hypot(s0.x - lp.x, s0.y - lp.y) > 30) penMode = (p.p.length > 1 && Math.hypot(s0.x - fp.x, s0.y - fp.y) <= 30) ? 'prepend' : 'new';
+      }
       penLine = L.polyline([pmap2.containerPointToLatLng(penPts[0])], { color: p.c, weight: (p.w || 3) + 1, opacity: 0.9, interactive: false }).addTo(pLayer);
     });
     el.addEventListener('pointermove', function (e) {
@@ -263,7 +268,14 @@
       if (!penPts) return;
       var pts = penPts, p = pw[pAct]; penPts = null; penEnd = Date.now();
       if (penLine) { pLayer.removeLayer(penLine); penLine = null; }
-      if (p && pts.length > 1) dp(pts, 3).forEach(function (q) { var ll = pmap2.containerPointToLatLng(q); p.p.push([+ll.lat.toFixed(5), +ll.lng.toFixed(5)]); });
+      if (p && pts.length > 1) {
+        var ps = dp(pts, 3).map(function (q) { var ll = pmap2.containerPointToLatLng(q); return [+ll.lat.toFixed(5), +ll.lng.toFixed(5)]; });
+        if (penMode === 'new') { var np = newPipe(pw.length); np.c = p.c; np.w = p.w || 3; pw.push(np); pAct = pw.length - 1; p = np; }
+        else if (p.p.length) ps = ps.slice(1);   /* the first point only marks where the stroke joins the existing end */
+        p._u = p._u || [];
+        if (penMode === 'prepend') { p.p = ps.reverse().concat(p.p); p._u.push({ n: ps.length, front: true }); }
+        else { ps.forEach(function (q) { p.p.push(q); }); p._u.push({ n: ps.length }); }
+      }
       drawPipe(); renderPipeList();
     }
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
@@ -285,7 +297,7 @@
           if (tankOn) { var tp = pw[pAct]; if (tp) { tp.t = [+e.latlng.lat.toFixed(5), +e.latlng.lng.toFixed(5)]; } tankSet(false); drawPipe(); return; }
           if (penOn || Date.now() - penEnd < 400) return;
           var p = pw[pAct]; if (!p) return;
-          p.p.push([+e.latlng.lat.toFixed(5), +e.latlng.lng.toFixed(5)]); drawPipe(); renderPipeList();
+          p.p.push([+e.latlng.lat.toFixed(5), +e.latlng.lng.toFixed(5)]); (p._u = p._u || []).push({ n: 1 }); drawPipe(); renderPipeList();
         });
       }
       pmap2.invalidateSize();
@@ -304,7 +316,12 @@
     curPipesRaw = ''; pipeSummary(); $('#pipedlg').close();
   };
   $('#pipeAdd').onclick = function () { pw.push(newPipe(pw.length)); pAct = pw.length - 1; renderPipeList(); drawPipe(); };
-  $('#pipeUndo').onclick = function () { if (pw[pAct]) { pw[pAct].p.pop(); renderPipeList(); drawPipe(); } };
+  $('#pipeUndo').onclick = function () {
+    var p = pw[pAct]; if (!p) return;
+    var u = p._u && p._u.pop();   /* undo a whole pen stroke at once */
+    if (!u) p.p.pop(); else if (u.front) p.p.splice(0, u.n); else p.p.splice(Math.max(0, p.p.length - u.n), u.n);
+    renderPipeList(); drawPipe();
+  };
   $('#pipeClear').onclick = function () { if (pw[pAct]) { pw[pAct].p = []; renderPipeList(); drawPipe(); } };
   function pipeFullSet(on) {
     $('#pipedlg').classList.toggle('full', !!on); $('#pipeFull').setAttribute('aria-pressed', !!on); $('#pipeFull').textContent = t(on ? 'pipeFullExit' : 'pipeFull');
