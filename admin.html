@@ -7,7 +7,7 @@
 <title>Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="admin.css?v=13">
+<link rel="stylesheet" href="admin.css?v=14">
 </head>
 <body>
 <header class="bar">
@@ -33,6 +33,7 @@
     <input id="search" type="search" data-ph="search">
     <button class="btn primary" id="addBtn">＋ <span data-t="add"></span></button>
     <label class="btn ghostb"><span data-t="openExcel"></span><input id="fileIn" type="file" accept=".xlsx,.xls,.csv" hidden></label>
+    <label class="btn ghostb"><span data-t="kmzBtn"></span><input id="kmzIn" type="file" accept=".kmz,.kml" hidden></label>
     <select id="provFilter" class="provfilter" hidden></select>
     <button class="btn ghostb" id="provBtn" data-t="manageP"></button>
     <button class="btn ghostb" id="distBtn" data-t="manageD"></button>
@@ -96,6 +97,24 @@
       <button class="btn primary" id="ok" data-t="saveRow"></button>
     </div>
   </form>
+</dialog>
+
+<dialog id="kmzdlg">
+  <div id="kmzbox">
+    <h2 data-t="kmzTitle"></h2>
+    <p class="hint"><b id="kmzFile"></b></p>
+    <p class="hint" data-t="kmzHint"></p>
+    <div id="kmzList"></div>
+    <div class="kopts">
+      <label class="snf"><span data-t="kmzDistLbl"></span><select id="kmzDist"></select></label>
+      <label class="snf"><span>&nbsp;</span><select id="kmzMode"><option value="replace" data-t="kmzReplace"></option><option value="add" data-t="kmzAdd"></option></select></label>
+    </div>
+    <div class="snmsg" id="kmzMsg" role="status"></div>
+    <div class="acts">
+      <button type="button" class="btn ghostb" id="kmzCancel" data-t="cancel"></button>
+      <button type="button" class="btn primary" id="kmzGo" data-t="kmzGo"></button>
+    </div>
+  </div>
 </dialog>
 
 <dialog id="pipedlg">
@@ -199,6 +218,6 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="config.js"></script>
 <script src="villages.js"></script>
-<script src="admin.js?v=14"></script>
+<script src="admin.js?v=15"></script>
 </body>
 </html>

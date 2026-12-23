@@ -137,3 +137,19 @@ dialog#pipedlg.full .hint{display:none}
 dialog#pipedlg.full #pipemap .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;font-size:26px}
 #pipeFull[aria-pressed=true]{background:#0f7d8f;color:#fff;border-color:#0f7d8f}
 @media (min-width:760px){dialog#pipedlg.full .prow{flex-wrap:nowrap}dialog#pipedlg.full .prow .pwid{flex:none;width:auto;min-width:90px}}
+
+dialog#kmzdlg{width:min(760px,96vw)}
+#kmzbox{padding:18px;display:flex;flex-direction:column;gap:10px}
+#kmzList{max-height:48vh;overflow:auto;display:grid;gap:8px}
+.kv{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;display:grid;gap:4px}
+.kvh{display:flex;align-items:center;gap:8px;cursor:pointer}
+.kst{font-size:.75rem;font-weight:600}.kst.ok{color:#188038}.kst.new{color:#b06000}
+.kinfo{font-size:.8rem;color:#5b707a}
+.kv summary{font-size:.8rem;cursor:pointer;color:#0f7d8f}
+.kp{display:flex;align-items:center;gap:8px;font-size:.82rem;padding:2px 0;cursor:pointer}
+.kp i{width:18px;height:0;border-top:4px solid;flex:none;background:none!important}
+.kopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kopts select{padding:9px;border:1.5px solid #e3ebee;border-radius:10px;font:inherit}
+#kmzList input[type=checkbox]{width:18px;height:18px;padding:0;border:0;box-shadow:none;flex:none;accent-color:#0f7d8f}
+#kmzList .kvh{font-size:.95rem}
+#kmzList{outline:0}
