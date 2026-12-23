@@ -7,7 +7,7 @@
 <title>Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="admin.css?v=15">
+<link rel="stylesheet" href="admin.css?v=16">
 </head>
 <body>
 <header class="bar">
@@ -106,7 +106,7 @@
     <p class="hint" data-t="kmzHint"></p>
     <div id="kmzList"></div>
     <div class="kopts">
-      <div id="kmzAll" class="snf"><span data-t="kmzDistLbl"></span><div class="kloc"><select id="kmzAllP"></select><select id="kmzAllD"></select><button type="button" class="btn" id="kmzAllBtn" data-t="kmzApply"></button></div></div>
+      <div id="kmzAll" class="snf"><span data-t="kmzDistLbl"></span><div id="kmzAllLoc"></div><button type="button" class="btn" id="kmzAllBtn" data-t="kmzApply"></button></div>
       <label class="snf"><span>&nbsp;</span><select id="kmzMode"><option value="replace" data-t="kmzReplace"></option><option value="add" data-t="kmzAdd"></option></select></label>
     </div>
     <div class="snmsg" id="kmzMsg" role="status"></div>
@@ -218,6 +218,6 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="config.js"></script>
 <script src="villages.js"></script>
-<script src="admin.js?v=18"></script>
+<script src="admin.js?v=19"></script>
 </body>
 </html>
