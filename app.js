@@ -338,7 +338,6 @@
     });
     return out + '</Document></kml>';
   }
-  function earthUrl(v) { return 'https://earth.google.com/web/@' + v.lat + ',' + v.lng + ',400a,2500d,35y,0h,0t,0r'; }
   function pipeHtml(v) {
     if (!PIPES_ON || !v.pipes || !v.pipes.length) return '';
     var tot = v.pipes.reduce(function (a, p) { return a + p.km; }, 0), fmt = function (k) { return k.toFixed(2) + ' ' + t('km'); };
@@ -346,7 +345,6 @@
       v.pipes.map(function (p) { return '<div class="pr"><i style="border-color:' + p.c + '"></i><span>' + esc(p.n || t('pipeTitle')) + '</span><b>' + fmt(p.km) + '</b></div>'; }).join('') +
       (v.pipes.length > 1 ? '<div class="pr ptot"><span>' + t('pipeTotal') + '</span><b>' + fmt(tot) + '</b></div>' : '') +
       '<button type="button" id="pipeBtn">' + t('pipeShow') + '</button>' +
-      '<a class="pgm" target="_blank" rel="noopener" href="' + earthUrl(v) + '">' + t('pipeEarth') + '</a>' +
       '<button type="button" id="pipeKml" class="pgm2">' + t('pipeKml') + '</button>' +
       '<div class="pgmnote">' + t('pipeKmlNote') + '</div></div>';
   }
