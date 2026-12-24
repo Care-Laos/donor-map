@@ -211,7 +211,23 @@ dialog.fbdlg{margin:auto}
   .dgrip{display:flex;justify-content:center;align-items:center;width:100%;height:22px;padding:0;border:0;background:rgba(255,255,255,.92);position:sticky;top:0;z-index:5;cursor:pointer}
   .dgrip i{width:46px;height:5px;border-radius:3px;background:#b8c6ca}
   .detail{max-height:62%}
-  .detail.mini > :not(.dgrip):not(.hd):not(.acts){display:none}
+  .detail.mini > :not(.dgrip):not(.hd):not(.acts):not(.facts):not(.pipeinfo){display:none}
+  .detail.mini .facts{grid-template-columns:repeat(4,1fr)}
+  .detail.mini .fact{padding:6px 4px;text-align:center}
+  .detail.mini .fact span{font-size:.62rem;line-height:1.2;min-height:1.5em}
+  .detail.mini .fact b{font-size:.95rem}
+  .detail.mini .pipeinfo{padding:6px 14px 8px;display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+  .detail.mini .pipeinfo .pt,.detail.mini .pipeinfo .pr{grid-column:1/-1}
+  .detail.mini .pipeinfo .pt{margin-bottom:2px}
+  .detail.mini .pipeinfo .pr{font-size:.8rem;padding:1px 0}
+  .detail.mini .pipeinfo button{margin-top:6px;padding:7px 6px;font-size:.72rem;line-height:1.2}
+  .detail.mini .pipeinfo .pgmnote{display:none}
+  .detail.mini .hd{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:0 44px 6px 14px}
+  .detail.mini .hd h2{flex:1 1 100%;font-size:1rem}
+  .detail.mini .hd .sub{margin:0;font-size:.78rem}
+  .detail.mini .hd .badge{margin:0}
+  .detail.mini .pipeinfo .pt{display:none}
+  .detail.mini .acts{padding:6px 14px 10px}
+  .detail.mini .acts .btn{padding:9px 8px;font-size:.85rem}
   .detail.mini .acts{padding:8px 16px 12px}
-  .detail.mini .hd{padding:6px 16px 8px}
 }
