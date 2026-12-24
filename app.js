@@ -376,7 +376,9 @@
     var v = DATA.villages.filter(function (x) { return x.id === state.selected; })[0];
     if (!v) { el.hidden = true; return; }
     el.hidden = false;
+    el.classList.toggle('mini', detMini);
     el.innerHTML =
+      '<button type="button" class="dgrip" id="dgrip" aria-label="' + t('detToggle') + '"><i></i></button>' +
       galleryHtml(v) +
       '<div class="hd"><button class="x" type="button" id="closeDetail" aria-label="' + t('close') + '">×</button>' +
       '<h2>' + esc(vname(v)) + '</h2><div class="sub">' + (multiProv() ? t('province') + ' ' + esc(pname(v.province)) + ' · ' : '') + t('district') + ' ' + esc(dname(v.district)) + '</div>' +
@@ -391,6 +393,7 @@
       '<a class="btn ghost" target="_blank" rel="noopener" href="' + dirUrl(v) + '">' + t('directions') + '</a></div>' +
       '<div class="coords"><span>' + v.lat.toFixed(5) + ', ' + v.lng.toFixed(5) + '</span><button type="button" id="copyBtn">' + t('copyCoords') + '</button></div>';
     $('#closeDetail').onclick = function () { select(null); };
+    $('#dgrip').onclick = function () { detMini = !detMini; el.classList.toggle('mini', detMini); if (!detMini) el.scrollTop = 0; };
     if ($('#pipeBtn')) $('#pipeBtn').onclick = function () { drawPipes(v, true, true); };
     if ($('#pipeKml')) $('#pipeKml').onclick = function () {
       var blob = new Blob([pipeKml(v)], { type: 'application/vnd.google-earth.kml+xml' }), a = document.createElement('a');
@@ -410,7 +413,9 @@
     if (mapApi) { mapApi.show(list, pick); if (state.selected) { var sv = DATA.villages.filter(function (v) { return v.id === state.selected; })[0]; mapApi.select(sv); drawPipes(sv, false, false); } if (fit) mapApi.fit(list); }
   }
 
+  var detMini = true;
   function select(id, fromList) {
+    if (id !== state.selected) detMini = true;
     state.selected = id;
     var v = DATA.villages.filter(function (x) { return x.id === id; })[0] || null;
     if (mapApi) { mapApi.select(v); if (v) mapApi.focus(v); drawPipes(v, false, true); }
