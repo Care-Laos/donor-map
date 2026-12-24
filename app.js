@@ -432,6 +432,8 @@
         lang = b.dataset.lang;
         try { localStorage.setItem('donormap-lang', lang); } catch (e) {}
         applyStatic(); renderStats(); renderChips(); renderList(); renderDetail();
+        var sv = DATA.villages.filter(function (x) { return x.id === state.selected; })[0];
+        if (sv) drawPipes(sv, false, false);
       };
     });
     $('#q').addEventListener('input', function (e) { state.q = e.target.value; placeHint(); refresh(true); });
