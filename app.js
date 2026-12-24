@@ -61,7 +61,7 @@
       var a = JSON.parse(String(str)); if (!Array.isArray(a)) return [];
       return a.map(function (x) {
         var pts = (x && x.p || []).filter(function (q) { return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]); }).map(function (q) { return [+q[0], +q[1]]; });
-        return { n: String(x && x.n || '').slice(0, 60), c: /^#[0-9a-f]{6}$/i.test(x && x.c || '') ? x.c : PIPE_DEF, p: pts, km: pipeKm(pts), w: [2, 3, 5].indexOf(+(x && x.w)) >= 0 ? +x.w : 3, t: (x && Array.isArray(x.t) && isFinite(x.t[0]) && isFinite(x.t[1]) && Math.abs(x.t[0]) <= 90 && Math.abs(x.t[1]) <= 180) ? [+x.t[0], +x.t[1]] : null };
+        return { n: String(x && x.n || '').slice(0, 60), c: /^#[0-9a-f]{6}$/i.test(x && x.c || '') ? x.c : PIPE_DEF, p: pts, km: pipeKm(pts), w: [2, 3, 5].indexOf(+(x && x.w)) >= 0 ? +x.w : 3, t: (x && Array.isArray(x.t) && isFinite(x.t[0]) && isFinite(x.t[1]) && Math.abs(x.t[0]) <= 90 && Math.abs(x.t[1]) <= 180) ? [+x.t[0], +x.t[1]] : null, s: (x && Array.isArray(x.s) && isFinite(x.s[0]) && isFinite(x.s[1]) && Math.abs(x.s[0]) <= 90 && Math.abs(x.s[1]) <= 180) ? [+x.s[0], +x.s[1]] : null };
       }).filter(function (x) { return x.p.length >= 2; });
     } catch (e) { return []; }
   }
@@ -134,6 +134,10 @@
           items.push({ p: p, cas: cas, ln: ln, tip: tip }); if (p.km > maxKm) maxKm = p.km;
         });
         list.forEach(function (p) {
+          if (p.s) {
+            var sm = L.marker(p.s, { icon: L.divIcon({ className: '', html: '<div class="tankpin srcpin" style="border-color:' + p.c + '"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 14c3-3 6 3 9 0s6 3 9 0M3 19c3-3 6 3 9 0s6 3 9 0" fill="none" stroke="#1a73e8" stroke-width="2.2" stroke-linecap="round"/></svg></div>', iconSize: [30, 30], iconAnchor: [15, 15] }), keyboard: false });
+            sm.bindTooltip(t('srcPin') + (p.n ? ' · ' + esc(p.n) : ''), { direction: 'top', offset: [0, -14] }); gs.push(sm);
+          }
           if (!p.t) return;
           var tm = L.marker(p.t, { icon: L.divIcon({ className: '', html: '<div class="tankpin" style="border-color:' + p.c + '"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3c3 4 6 7 6 10a6 6 0 0 1-12 0c0-3 3-6 6-10z" fill="#0f7d8f"/></svg></div>', iconSize: [30, 30], iconAnchor: [15, 15] }), keyboard: false });
           tm.bindTooltip(t('tankPin') + (p.n ? ' · ' + esc(p.n) : ''), { direction: 'top', offset: [0, -14] }); gs.push(tm);
@@ -151,7 +155,7 @@
             else { pipeAnim = 0; items.forEach(function (it) { if (it.tip) grp.removeLayer(it.tip); }); }
           })(t0);
         }
-        if (fit) { var b = L.latLngBounds([]); list.forEach(function (p) { p.p.forEach(function (q) { b.extend(q); }); if (p.t) b.extend(p.t); }); map.flyToBounds(b, { padding: [60, 60], maxZoom: 18, duration: .7 }); }
+        if (fit) { var b = L.latLngBounds([]); list.forEach(function (p) { p.p.forEach(function (q) { b.extend(q); }); if (p.t) b.extend(p.t); if (p.s) b.extend(p.s); }); map.flyToBounds(b, { padding: [60, 60], maxZoom: 18, duration: .7 }); }
       },
       laos: function () { map.flyToBounds([[13.85, 99.95], [22.55, 107.75]], { padding: [6, 6], maxZoom: 9, duration: .8 }); },
       outlines: function (gj) {
@@ -338,6 +342,7 @@
       '<Placemark><name>' + xe(v.lo || nm) + (v.en && v.lo ? ' / ' + xe(v.en) : '') + '</name><Point><coordinates>' + v.lng + ',' + v.lat + ',0</coordinates></Point></Placemark>\n';
     v.pipes.forEach(function (p) {
       var h = p.c.replace('#', ''), kc = 'ff' + h.slice(4, 6) + h.slice(2, 4) + h.slice(0, 2);
+      if (p.s) out += '<Placemark><name>' + xe(t('srcPin')) + (p.n ? ' - ' + xe(p.n) : '') + '</name><Point><coordinates>' + p.s[1] + ',' + p.s[0] + ',0</coordinates></Point></Placemark>\n';
       if (p.t) out += '<Placemark><name>' + xe(t('tankPin')) + (p.n ? ' - ' + xe(p.n) : '') + '</name><Point><coordinates>' + p.t[1] + ',' + p.t[0] + ',0</coordinates></Point></Placemark>\n';
       out += '<Placemark><name>' + xe(p.n || 'Pipe') + ' (' + p.km.toFixed(2) + ' km)</name><Style><LineStyle><color>' + kc + '</color><width>' + (p.w + 1) + '</width></LineStyle></Style><LineString><tessellate>1</tessellate><altitudeMode>clampToGround</altitudeMode><coordinates>' +
         p.p.map(function (q) { return q[1] + ',' + q[0] + ',0'; }).join(' ') + '</coordinates></LineString></Placemark>\n';
