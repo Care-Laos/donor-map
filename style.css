@@ -405,3 +405,17 @@ dialog.fbdlg::backdrop{background:rgba(8,36,44,.55);backdrop-filter:blur(4px)}
 @media (max-width:820px){
   .detail{left:8px;right:8px;bottom:8px;width:auto;max-width:none;margin:0}
 }
+
+/* v19: colourful modern panel background instead of plain white */
+.panel{background:
+  radial-gradient(120% 60% at 100% 0%,rgba(46,196,182,.22) 0,rgba(46,196,182,0) 60%),
+  radial-gradient(100% 55% at 0% 100%,rgba(91,127,214,.18) 0,rgba(91,127,214,0) 60%),
+  linear-gradient(180deg,#cfeaf0 0%,#dcf0f3 40%,#e6f3f6 100%);
+  border-right:1px solid #c3dde3}
+.count-row{color:#3d5f6a}
+.link{background:rgba(255,255,255,.7)}
+.search input{background:rgba(255,255,255,.85);border-color:rgba(15,125,143,.12)}
+.chip{background:rgba(255,255,255,.9)}
+.stat{background:linear-gradient(160deg,#ffffff 0%,#e4f4f7 100%);border-color:#c9e4ea}
+.item{background:rgba(255,255,255,.94);border-color:#d4e8ed}
+.list::-webkit-scrollbar{width:6px}.list::-webkit-scrollbar-thumb{background:rgba(11,93,107,.25);border-radius:6px}
