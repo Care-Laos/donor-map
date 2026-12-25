@@ -381,3 +381,22 @@ dialog.fbdlg::backdrop{background:rgba(8,36,44,.55);backdrop-filter:blur(4px)}
   .detail.mini .hd h2{font-size:.95rem}
   .detail.mini .acts .btn{padding:8px 6px;font-size:.8rem}
 }
+
+/* v17: even shorter card */
+.detail{width:290px}
+.detail .hd{padding:10px 12px 6px}
+.detail .sub{margin-top:0}
+.fact{padding:5px 2px}
+.fact span{min-height:0;font-size:.58rem}
+.pipeinfo{display:grid;grid-template-columns:1fr 1fr;column-gap:6px;padding:5px 12px 6px}
+.pipeinfo .pt{display:none}
+.pipeinfo .pr,.pipeinfo .ptot{grid-column:1/-1}
+.pipeinfo .pr{font-size:.74rem}
+.pipeinfo .pgmnote{display:none}
+.pipeinfo button,.pipeinfo .pgm{margin-top:5px;padding:6px 4px;font-size:.68rem;line-height:1.2}
+.acts{padding:6px 12px 2px}
+.btn{padding:7px 6px;font-size:.74rem}
+.coords{padding:3px 12px 8px}
+.gallery .hero{height:100px}
+.detail{max-height:calc(100% - 24px)}
+@media (max-width:820px){.detail{max-height:50%}.detail.mini{max-height:none}}
