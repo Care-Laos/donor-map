@@ -377,10 +377,13 @@
     if (!v) { el.hidden = true; return; }
     el.hidden = false;
     el.classList.toggle('mini', detMini);
+    el.classList.toggle('hid', detHide);
     el.innerHTML =
       '<button type="button" class="dgrip" id="dgrip" aria-label="' + t('detToggle') + '"><i></i></button>' +
+      '<button type="button" class="dshow" id="dshow" aria-label="' + t('detShow') + '"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m6 15 6-6 6 6"/></svg><span>' + esc(vname(v)) + '</span></button>' +
       galleryHtml(v) +
       '<div class="hd"><button class="x" type="button" id="closeDetail" aria-label="' + t('close') + '">×</button>' +
+      '<button class="dhide" type="button" id="dhide" aria-label="' + t('detHide') + '"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></button>' +
       '<h2>' + esc(vname(v)) + '</h2><div class="sub">' + (multiProv() ? t('province') + ' ' + esc(pname(v.province)) + ' · ' : '') + t('district') + ' ' + esc(dname(v.district)) + '</div>' +
       '<span class="badge ' + v.status + '">' + t(v.status) + '</span></div>' +
       '<div class="facts">' +
@@ -393,6 +396,8 @@
       '<a class="btn ghost" target="_blank" rel="noopener" href="' + dirUrl(v) + '">' + t('directions') + '</a></div>' +
       '<div class="coords"><span>' + v.lat.toFixed(5) + ', ' + v.lng.toFixed(5) + '</span><button type="button" id="copyBtn">' + t('copyCoords') + '</button></div>';
     $('#closeDetail').onclick = function () { select(null); };
+    $('#dhide').onclick = function () { detHide = true; el.classList.add('hid'); };
+    $('#dshow').onclick = function () { detHide = false; el.classList.remove('hid'); };
     $('#dgrip').onclick = function () { detMini = !detMini; el.classList.toggle('mini', detMini); if (!detMini) el.scrollTop = 0; };
     if ($('#pipeBtn')) $('#pipeBtn').onclick = function () { drawPipes(v, true, true); };
     if ($('#pipeKml')) $('#pipeKml').onclick = function () {
@@ -413,9 +418,9 @@
     if (mapApi) { mapApi.show(list, pick); if (state.selected) { var sv = DATA.villages.filter(function (v) { return v.id === state.selected; })[0]; mapApi.select(sv); drawPipes(sv, false, false); } if (fit) mapApi.fit(list); }
   }
 
-  var detMini = true;
+  var detMini = true, detHide = false;
   function select(id, fromList) {
-    if (id !== state.selected) detMini = true;
+    if (id !== state.selected) { detMini = true; detHide = false; }
     state.selected = id;
     var v = DATA.villages.filter(function (x) { return x.id === id; })[0] || null;
     if (mapApi) { mapApi.select(v); if (v) mapApi.focus(v); drawPipes(v, false, true); }
